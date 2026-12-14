@@ -3,27 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLACKWATCH // ДОСЬЕ: МАРКУС «ХАУНД» ВЭНС</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>INVOLVE // Маркус «Хаунд» Вэнс</title>
   <style>
     :root {
-      --bg-base: #06080c;
-      --glass-bg: rgba(14, 18, 26, 0.72);
-      --glass-bg-hover: rgba(22, 28, 40, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-border-hover: rgba(255, 255, 255, 0.3);
-      --accent-red: #ef4444;
-      --accent-red-soft: rgba(239, 68, 68, 0.16);
-      --accent-amber: #f59e0b;
-      --accent-emerald: #10b981;
-      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
-      --text-main: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --bg-dark: #141517;
+      --panel-bg: rgba(24, 26, 29, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --item-bg: rgba(34, 37, 41, 0.74);
+      --item-hover: rgba(58, 62, 68, 0.86);
+      --active-bg: #e6e8eb;
+      --active-text: #121315;
+      --text-main: #f1f3f5;
+      --text-muted: #adb5bd;
+      --accent: #7cc6fe;
+      --font-ui: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     * {
@@ -32,1230 +25,823 @@
       padding: 0;
     }
 
-    body {
-      background-color: var(--bg-base);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
       color: var(--text-main);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-      line-height: 1.5;
+      font-family: var(--font-ui);
+      user-select: none;
     }
 
-    #smoke-canvas {
+    .bg-layer {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
       z-index: 0;
-      pointer-events: none;
-      filter: blur(6px);
+      background-color: var(--bg-dark);
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: grayscale(100%) contrast(1.08) brightness(0.62);
+      transform: scale(1.02);
     }
 
-    .atmosphere-vignette {
+    .bg-vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05) 0%, rgba(6, 8, 12, 0.92) 78%),
-        linear-gradient(180deg, rgba(6, 8, 12, 0.65) 0%, rgba(6, 8, 12, 0.15) 45%, rgba(6, 8, 12, 0.85) 100%);
+        radial-gradient(circle at 50% 42%, rgba(15, 17, 20, 0.12) 0%, rgba(12, 13, 15, 0.78) 100%),
+        linear-gradient(180deg, rgba(12, 13, 16, 0.68) 0%, rgba(12, 13, 16, 0.22) 26%, rgba(12, 13, 16, 0.35) 75%, rgba(10, 11, 13, 0.86) 100%);
     }
 
-    .app-frame {
+    .hud {
       position: relative;
       z-index: 2;
-      max-width: 1400px;
-      min-height: calc(100vh - 28px);
-      margin: 14px auto;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 24px;
-      background: rgba(11, 14, 20, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 26px;
-      border-bottom: 1px solid var(--glass-border);
-      background: rgba(8, 10, 15, 0.82);
-      gap: 14px;
-      flex-wrap: wrap;
-      z-index: 10;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: 100%;
+      height: 100%;
       display: grid;
-      place-items: center;
-      color: #fff;
+      grid-template-rows: 68px 1fr 56px;
+      padding: 0 28px;
     }
 
-    .brand-title {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.88rem;
-      letter-spacing: 0.08em;
-      color: #fff;
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
 
-    .brand-title span {
-      color: var(--text-muted);
-    }
-
-    .nav-pills {
+    .top-nav {
       display: flex;
       align-items: center;
       gap: 4px;
-      flex-wrap: wrap;
+      background: rgba(22, 24, 27, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .nav-btn {
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 999px;
+      color: rgba(241, 243, 245, 0.82);
+      border: none;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
 
     .nav-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
     }
 
     .nav-btn.active {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.13);
-      border-color: rgba(255, 255, 255, 0.24);
+      background: var(--active-bg);
+      color: var(--active-text);
     }
 
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      border: 1px solid;
-      transition: transform 0.15s ease;
-    }
-
-    .status-pill:hover {
-      transform: translateY(-1px);
-    }
-
-    .status-pill.danger {
-      background: var(--accent-red-soft);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    .status-pill.active-op {
-      background: var(--accent-emerald-soft);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-
-    .dot.red {
-      background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
-      animation: pulse 1.6s infinite;
-    }
-
-    .dot.green {
-      background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    .screen {
-      display: none;
-      flex: 1;
+    .main-stage {
       position: relative;
-      animation: fadeScreen 0.28s ease;
+      display: grid;
+      grid-template-columns: 230px 1fr 275px;
+      align-items: center;
+      gap: 24px;
+      height: 100%;
+      overflow: hidden;
     }
 
-    .screen.active {
+    .left-menu {
       display: flex;
       flex-direction: column;
+      gap: 6px;
+      align-self: center;
+      margin-top: -36px;
     }
 
-    @keyframes fadeScreen {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--item-bg);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid transparent;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.15s ease;
     }
 
-    /* ================= ГЛАВНЫЙ ЭКРАН ================= */
-    .hero-stage {
-      position: relative;
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr 1.05fr;
-      gap: 22px;
-      padding: 26px 30px;
-      align-items: stretch;
-      min-height: 650px;
+    .mode-btn:hover {
+      background: var(--item-hover);
+      border-left-color: rgba(255, 255, 255, 0.55);
+      transform: translateX(3px);
     }
 
-    .operative-visual {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -48%);
-      width: min(680px, 92vw);
-      height: 88%;
-      z-index: 1;
-      pointer-events: none;
+    .mode-btn.active {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--active-bg);
+      border-left-color: #121315;
+    }
+
+    .center-dossier {
+      height: 100%;
+      max-height: calc(100vh - 150px);
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 8px 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .center-dossier.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+    }
+
+    .dossier-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 100%;
+      background: rgba(18, 20, 23, 0.84);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
-      border-radius: 20px;
-      mask-image: radial-gradient(ellipse 75% 78% at 50% 48%, #000 58%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 75% 78% at 50% 48%, #000 58%, transparent 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .operative-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-      filter: contrast(1.06) brightness(0.95);
-    }
-
-    .hud-col-left,
-    .hud-col-right {
-      position: relative;
-      z-index: 3;
+    .dossier-header {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .hud-col-center {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .unit-pill {
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      letter-spacing: 0.06em;
-      width: fit-content;
-      margin-bottom: 14px;
-    }
-
-    .hero-name {
-      font-size: clamp(2.3rem, 3.9vw, 3.5rem);
-      font-weight: 800;
-      line-height: 1.04;
-      letter-spacing: -0.03em;
-      color: #fff;
-      margin-bottom: 14px;
-      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.9);
-    }
-
-    .hero-name span {
-      color: #cbd5e1;
-      font-weight: 700;
-    }
-
-    .hero-lead {
-      color: #cbd5e1;
-      font-size: 0.94rem;
-      max-width: 430px;
-      margin-bottom: 16px;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
-    }
-
-    .credo-box {
-      background: rgba(12, 16, 23, 0.76);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      width: fit-content;
-      margin-bottom: 18px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      background: #fff;
-      color: #080a0f;
-      border: none;
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 11px 20px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      background: #e2e8f0;
-      transform: translateY(-2px);
-    }
-
-    .btn-glass {
-      background: var(--glass-bg);
-      color: #fff;
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      font-weight: 600;
-      font-size: 0.86rem;
-      padding: 11px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-glass:hover {
-      background: var(--glass-bg-hover);
-      border-color: var(--glass-border-hover);
-      transform: translateY(-2px);
-    }
-
-    .glass-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 18px;
-      padding: 17px 20px;
-      cursor: pointer;
-      transition: all 0.22s ease;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .glass-card:hover {
-      background: var(--glass-bg-hover);
-      border-color: var(--glass-border-hover);
-      transform: translateY(-3px);
-    }
-
-    .glass-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .card-hint {
-      font-size: 0.68rem;
-      color: var(--accent-amber);
-    }
-
-    .glass-card p {
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-      line-height: 1.48;
-    }
-
-    .weapon-card-img {
-      width: 100%;
-      height: 88px;
-      object-fit: contain;
-      background: rgba(255, 255, 255, 0.92);
-      border-radius: 10px;
-      padding: 6px;
-      margin: 6px 0 8px;
-    }
-
-    .weapon-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .w-tag {
-      font-family: var(--font-mono);
-      font-size: 0.67rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .status-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .status-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .status-row span:first-child {
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-    }
-
-    .status-row span:last-child {
-      color: #f1f5f9;
-      font-weight: 600;
-      text-align: right;
-    }
-
-    /* ================= ВНУТРЕННИЕ ЭКРАНЫ ================= */
-    .inner-page {
-      padding: 30px;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 26px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .page-header h2 {
-      font-size: 1.7rem;
-      font-weight: 800;
-    }
-
-    .bio-era {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      color: var(--accent-amber);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-    }
-
-    .bio-grid,
-    .episodes-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .bio-card,
-    .episode-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 22px;
-      backdrop-filter: blur(14px);
-    }
-
-    .episode-card {
-      background: linear-gradient(160deg, rgba(239, 68, 68, 0.08), rgba(14, 18, 26, 0.84));
-      border-color: rgba(239, 68, 68, 0.28);
-    }
-
-    .episode-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--accent-red);
-      background: rgba(239, 68, 68, 0.15);
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-
-    .bio-card h3,
-    .episode-card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    .bio-card p,
-    .episode-card p {
-      font-size: 0.91rem;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      line-height: 1.62;
-    }
-
-    /* ================= ИНТЕРАКТИВНЫЙ АРСЕНАЛ ================= */
-    .weapon-showcase {
-      display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .blueprint-box {
-      background: rgba(10, 13, 19, 0.85);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 24px;
-    }
-
-    .blueprint-top {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-    }
-
-    .rifle-stage {
-      position: relative;
-      width: 100%;
-      padding: 18px;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      overflow: hidden;
-    }
-
-    .rifle-stage img {
-      width: 100%;
-      height: auto;
-      max-height: 330px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .hotspot {
-      position: absolute;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.9);
-      border: 2px solid #fff;
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transform: translate(-50%, -50%);
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-      z-index: 5;
-    }
-
-    .hotspot:hover,
-    .hotspot.active {
-      background: var(--accent-amber);
-      color: #090b10;
-      transform: translate(-50%, -50%) scale(1.18);
-    }
-
-    .hotspot-optic { top: 24%; left: 52%; }
-    .hotspot-rifle { top: 52%; left: 42%; }
-    .hotspot-m203  { top: 68%; left: 67%; }
-    .hotspot-ammo  { top: 76%; left: 53%; }
-
-    .module-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-    }
-
-    .mod-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      padding: 8px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mod-btn:hover,
-    .mod-btn.active {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: var(--accent-red);
-      color: #fff;
-    }
-
-    .weapon-inspector-panel {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 24px;
-      backdrop-filter: blur(14px);
-    }
-
-    .inspector-tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--accent-amber);
-      margin-bottom: 6px;
-    }
-
-    .weapon-inspector-panel h3 {
-      font-size: 1.3rem;
-      margin-bottom: 10px;
-    }
-
-    .weapon-inspector-panel p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-      line-height: 1.58;
-    }
-
-    .specs-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .spec-item {
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 10px 14px;
-      border-radius: 10px;
-      display: flex;
       justify-content: space-between;
       gap: 12px;
-      font-size: 0.82rem;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .spec-item span:first-child {
-      color: var(--text-muted);
-      font-family: var(--font-mono);
+    .dossier-tag {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 3px;
     }
 
-    .spec-item span:last-child {
-      color: #fff;
-      font-weight: 600;
-      text-align: right;
+    .dossier-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.84);
+    .toggle-panel-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-panel-btn:hover {
+      background: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    .dossier-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      user-select: text;
+      line-height: 1.62;
+      font-size: 14px;
+      color: #e4e7eb;
+    }
+
+    .dossier-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .dossier-body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .dossier-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .bio-section {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bio-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .bio-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .bio-section p {
+      margin-bottom: 9px;
+      color: #d6dbe0;
+    }
+
+    .bio-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bio-list {
+      list-style: none;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bio-list li {
+      position: relative;
+      padding-left: 16px;
+      color: #d6dbe0;
+    }
+
+    .bio-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .right-widgets {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-self: center;
+      margin-top: 24px;
+    }
+
+    .widget-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
       backdrop-filter: blur(8px);
-      z-index: 50;
-      display: none;
-      place-items: center;
-      padding: 20px;
+      padding: 12px 14px;
     }
 
-    .modal-backdrop.open {
-      display: grid;
-    }
-
-    .modal-box {
-      background: #111622;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 20px;
-      max-width: 560px;
-      width: 100%;
-      padding: 24px;
-    }
-
-    .modal-top {
+    .widget-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .close-modal {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: #fff;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1.1rem;
-    }
-
-    .modal-body p {
-      color: #cbd5e1;
-      font-size: 0.9rem;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
       margin-bottom: 10px;
-      line-height: 1.58;
     }
 
-    @media (max-width: 1050px) {
-      .hero-stage {
-        grid-template-columns: 1fr;
-        min-height: auto;
+    .widget-header .xp-val {
+      color: #d0d5dd;
+    }
+
+    .mission-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cfd4dc;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .mission-row:last-child {
+      border-bottom: none;
+    }
+
+    .mission-row .count {
+      color: #9aa2ad;
+      white-space: nowrap;
+    }
+
+    .mission-row.done {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .promo-card {
+      position: relative;
+      background: rgba(20, 22, 26, 0.85);
+      border: 1px solid var(--panel-border);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .promo-visual {
+      height: 118px;
+      background:
+        radial-gradient(circle at 65% 35%, rgba(124, 198, 254, 0.35), transparent 55%),
+        linear-gradient(135deg, #1b222c 0%, #2b3544 55%, #14181f 100%);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px 12px;
+    }
+
+    .promo-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.55;
+    }
+
+    .promo-badge-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .promo-sub {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .promo-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .promo-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 10px;
+      background: rgba(14, 16, 19, 0.9);
+    }
+
+    .promo-bar {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .promo-bar.active {
+      background: #ffffff;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-logo {
+      font-size: 22px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .player-name {
+      color: #d0d5dd;
+      letter-spacing: 0.03em;
+    }
+
+    .level-badge {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .hud-icon-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e4e7eb;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .hud-icon-btn:hover {
+      background: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    .squad-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e4e7eb;
+      font-weight: 600;
+    }
+
+    .restore-pill {
+      position: fixed;
+      right: 28px;
+      bottom: 68px;
+      z-index: 5;
+      background: var(--active-bg);
+      color: var(--active-text);
+      border: none;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .restore-pill.visible {
+      display: inline-block;
+    }
+
+    @media (max-width: 1024px) {
+      html, body {
+        overflow: auto;
       }
-      .operative-visual {
-        position: relative;
-        left: auto;
-        top: auto;
-        transform: none;
-        width: 100%;
-        height: 340px;
-        margin: -8px auto;
+      .hud {
+        height: auto;
+        min-height: 100vh;
+        grid-template-rows: auto 1fr auto;
+        padding: 12px 16px;
+        gap: 16px;
       }
-      .bio-grid,
-      .episodes-list,
-      .weapon-showcase {
+      .main-stage {
         grid-template-columns: 1fr;
+        overflow: visible;
+        gap: 16px;
+      }
+      .left-menu, .right-widgets {
+        margin-top: 0;
+      }
+      .center-dossier {
+        max-height: none;
+      }
+      .dossier-card {
+        max-height: 75vh;
+      }
+      .top-nav {
+        flex-wrap: wrap;
+        justify-content: center;
       }
     }
   </style>
 </head>
 <body>
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-vignette"></div>
 
-  <canvas id="smoke-canvas"></canvas>
-  <div class="atmosphere-vignette"></div>
+  <button class="restore-pill" id="restoreDossierBtn" type="button">
+    Открыть досье «Хаунд»
+  </button>
 
-  <div class="app-frame">
-    <header class="topbar">
-      <div class="brand" onclick="switchScreen('home')">
-        <div class="brand-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-          </svg>
-        </div>
-        <div class="brand-title">BLACKWATCH <span>// АРХИВ</span></div>
-      </div>
-
-      <nav class="nav-pills">
-        <button class="nav-btn active" data-screen="home" onclick="switchScreen('home')">01 // ДОСЬЕ</button>
-        <button class="nav-btn" data-screen="bio" onclick="switchScreen('bio')">02 // БИОГРАФИЯ</button>
-        <button class="nav-btn" data-screen="episodes" onclick="switchScreen('episodes')">03 // БОЕВЫЕ ЭПИЗОДЫ</button>
-        <button class="nav-btn" data-screen="arsenal" onclick="switchScreen('arsenal')">04 // АРСЕНАЛ</button>
-        <button class="nav-btn" data-screen="directive" onclick="switchScreen('directive')">05 // ДИРЕКТИВА</button>
+  <div class="hud">
+    <header class="top-bar">
+      <nav class="top-nav" id="topNav">
+        <button class="nav-btn active" data-tab="dossier" type="button">ДОСЬЕ</button>
+        <button class="nav-btn" data-tab="loadout" type="button">СНАРЯЖЕНИЕ</button>
+        <button class="nav-btn" data-tab="chronicle" type="button">ХРОНОЛОГИЯ</button>
+        <button class="nav-btn" data-tab="blackwatch" type="button">BLACKWATCH</button>
+        <button class="nav-btn" data-tab="squad" type="button">ЗВЕНО</button>
+        <button class="nav-btn" data-tab="lobby" type="button">ВИД ЛОББИ</button>
       </nav>
-
-      <div class="status-group">
-        <button class="status-pill danger" onclick="openModal('quarantine')">
-          <span class="dot red"></span>
-          ДЕНЬ 10 // ЗАРАЖЕНИЕ: 68%
-        </button>
-        <button class="status-pill active-op" onclick="openModal('telemetry')">
-          <span class="dot green"></span>
-          ОПЕРАТИВНИК АКТИВЕН
-        </button>
-      </div>
     </header>
 
-    <!-- ЭКРАН 1: ГЛАВНЫЙ -->
-    <section id="screen-home" class="screen active">
-      <div class="hero-stage">
+    <main class="main-stage">
+      <aside class="left-menu" id="leftMenu">
+        <button class="mode-btn active" data-section="all" type="button">ПОЛНОЕ ДОСЬЕ</button>
+        <button class="mode-btn" data-section="childhood" type="button">ДЕТСТВО И ВЫБОР</button>
+        <button class="mode-btn" data-section="sof" type="button">РЭЙНДЖЕРЫ И DELTA</button>
+        <button class="mode-btn" data-section="manhattan" type="button">2008: МАНХЭТТЕН</button>
+        <button class="mode-btn" data-section="blackwatch" type="button">ЧЁРНЫЙ ДОЗОР</button>
+      </aside>
 
-        <!-- Картинка персонажа из репозитория -->
-        <div class="operative-visual">
-          <img src="hero.png" alt="Маркус Хаунд Вэнс">
-        </div>
-
-        <div class="hud-col-left">
-          <div>
-            <div class="unit-pill">СПЕЦОПЕРАЦИИ АРМИИ США • ОГ «ГРИФОН»</div>
-            <h1 class="hero-name">Маркус <span>«Хаунд»</span><br>Вэнс</h1>
-            <p class="hero-lead">
-              12+ лет в спецназе США (75-й полк рейнджеров и 1-й SFOD-D «Дельта»). Линейный оперативник огневого звена в резерве «Чёрного Дозора».
-            </p>
-            <div class="credo-box">«Сказал — сделай. Держи сектор, прикрывай своих.»</div>
-            <div class="hero-actions">
-              <button class="btn-primary" onclick="switchScreen('bio')">Изучить биографию →</button>
-              <button class="btn-glass" onclick="switchScreen('episodes')">Боевые отчёты (2)</button>
+      <section class="center-dossier" id="centerDossier">
+        <div class="dossier-card">
+          <div class="dossier-header">
+            <div>
+              <div class="dossier-tag" id="dossierTag">ОПЕРАТИВНАЯ ГРУППА «ГРИФОН» // ЦЕЛЬ: ЗЕВС</div>
+              <h1 class="dossier-title" id="dossierTitle">Биография: Маркус «Хаунд» Вэнс</h1>
             </div>
+            <button class="toggle-panel-btn" id="hideDossierBtn" type="button">СКРЫТЬ ПАНЕЛЬ</button>
           </div>
-
-          <div class="glass-card" onclick="switchScreen('bio')">
-            <div class="glass-card-header">
-              <span>Подготовка и база</span>
-              <span class="card-hint">Открыть био →</span>
-            </div>
-            <p>
-              Вырос в промышленно-портовом городке США (конец 1970-х — 1980-е). С юности возился с техникой, не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже.
-            </p>
-          </div>
+          <div class="dossier-body" id="dossierBody"></div>
         </div>
+      </section>
 
-        <div class="hud-col-center">
-          <div class="glass-card" onclick="openModal('curator')">
-            <div class="glass-card-header">
-              <span style="color: var(--accent-amber);">Заметка куратора Blackwatch</span>
-              <span class="card-hint">Раскрыть ↗</span>
-            </div>
-            <p>
-              Высокая выживаемость и хладнокровие при срыве плана. Не питает вражды к мирным жителям США и старается выводить гражданских из опасных зон — держать на контроле.
-            </p>
+      <aside class="right-widgets">
+        <div class="widget-box">
+          <div class="widget-header">
+            <span>СТАТУС ОПЕРАЦИИ</span>
+            <span class="xp-val">ДЕНЬ 10 // 68%</span>
+          </div>
+          <div class="mission-row">
+            <span>КАРАНТИН МАНХЭТТЕНА</span>
+            <span class="count">АКТИВЕН</span>
+          </div>
+          <div class="mission-row">
+            <span>ЭВАКУАЦИЯ ГРАЖДАНСКИХ</span>
+            <span class="count">ПРИОРИТЕТ</span>
+          </div>
+          <div class="mission-row done">
+            <span>СТАЦИОНАРНЫЙ ПРОТОКОЛ</span>
+            <span class="count">СБОЙ</span>
           </div>
         </div>
 
-        <div class="hud-col-right">
-          <div class="glass-card" onclick="switchScreen('arsenal')">
-            <div class="glass-card-header">
-              <span>Снаряжение и арсенал</span>
-              <span class="card-hint">Осмотреть схему →</span>
-            </div>
-            <img class="weapon-card-img" src="m4-m203.png" alt="M4A1 + M203">
-            <p><strong style="color:#fff;">M4A1 + подствольный гранатомёт M203</strong></p>
-            <div class="weapon-tags">
-              <span class="w-tag">Коллиматор</span>
-              <span class="w-tag">40-мм ОФ / Дым</span>
-              <span class="w-tag">CQB-конфигурация</span>
+        <div class="promo-card" id="promoCard" title="Переключиться на раздел «Чёрный Дозор»">
+          <div class="promo-visual">
+            <div class="promo-grid-overlay"></div>
+            <div class="promo-badge-wrap">
+              <div class="promo-sub">GENTEK // ЧЁРНЫЙ ДОЗОР</div>
+              <div class="promo-name">GRIFFON</div>
             </div>
           </div>
-
-          <div class="glass-card" onclick="switchScreen('directive')">
-            <div class="glass-card-header">
-              <span>Боевая задача // Цель «Зевс»</span>
-              <span class="card-hint">Директива →</span>
-            </div>
-            <p>
-              Участие в операциях ОГ «Грифон» по перехвату приоритетной «цели Зевс» в периметре карантинного Манхэттена под грифом секретности разработок GENTEK.
-            </p>
-          </div>
-
-          <div class="glass-card" onclick="openModal('quarantine')">
-            <div class="glass-card-header">
-              <span>Оперативный статус</span>
-              <span class="card-hint">Сводка •</span>
-            </div>
-            <div class="status-rows">
-              <div class="status-row">
-                <span>Подразделение</span>
-                <span>ОГ «Грифон» (Резерв Blackwatch)</span>
-              </div>
-              <div class="status-row">
-                <span>Уровень заражения</span>
-                <span style="color: var(--accent-red);">68% (Красная зона, День 10)</span>
-              </div>
-              <div class="status-row">
-                <span>Боевой стаж</span>
-                <span>12+ лет (Ирак, Афганистан)</span>
-              </div>
-            </div>
+          <div class="promo-bars">
+            <div class="promo-bar active"></div>
+            <div class="promo-bar"></div>
+            <div class="promo-bar"></div>
           </div>
         </div>
+      </aside>
+    </main>
 
+    <footer class="bottom-bar">
+      <div class="brand-logo">INVOLVE</div>
+      <div class="player-hud">
+        <span class="player-name">M. VANCE [HOUND]</span>
+        <span class="level-badge">12+</span>
+        <button class="hud-icon-btn" id="quickToggleBtn" type="button" title="Скрыть/показать досье">+</button>
+        <span class="squad-status">
+          <span>&#128101;</span>
+          <span>68%</span>
+        </span>
+        <span title="Статус связи">&#9993;</span>
       </div>
-    </section>
-
-    <!-- ЭКРАН 2: БИОГРАФИЯ -->
-    <section id="screen-bio" class="screen">
-      <div class="inner-page">
-        <div class="page-header">
-          <div>
-            <div class="bio-era">ЛИЧНОЕ ДЕЛО № BW-1979-VANCE</div>
-            <h2>Биография: Маркус «Хаунд» Вэнс</h2>
-          </div>
-          <button class="btn-glass" onclick="switchScreen('home')">← На главный экран</button>
-        </div>
-
-        <div class="bio-grid">
-          <article class="bio-card">
-            <div class="bio-era">Конец 1970-х — 1980-е</div>
-            <h3>Детство и выбор пути</h3>
-            <p>Маркус Вэнс вырос в рабочей семье в небольшом промышленно-портовом городке США в конце 1970-х — 1980-х годах, вдали от столичного шума. Дома держались на честном труде, взаимной выручке и простом правиле: <em>«сказал — сделай»</em>.</p>
-            <p>С ранних лет он не стремился быть заводилой и не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже, много возился с техникой и проводил время на улице, привыкая рано рассчитывать на себя и сохранять самообладание. После школы армия привлекла его понятным порядком, работой плечом к плечу с товарищами и конкретными задачами — без офисной суеты и борьбы за командные кресла.</p>
-          </article>
-
-          <article class="bio-card">
-            <div class="bio-era">12+ лет службы // Ирак и Афганистан</div>
-            <h3>Служба в спецназе США: 75-й полк рейнджеров и Delta Force</h3>
-            <p>Пройдя отбор в 75-й полк рейнджеров, а затем в 1-й оперативный отряд спецназа («Дельту»), Маркус отработал свыше двенадцати лет в боевых командировках, включая кампании в Ираке и Афганистане.</p>
-            <p>Он специализировался на действиях в плотной городской застройке, разведке, штурме зданий и удержании секторов. К командным должностям не стремился: его сильная сторона — чёткое исполнение сложных задач в составе огневого звена, прикрытие напарников и сохранение холодного рассудка, когда план ломается в первые секунды боя.</p>
-          </article>
-
-          <article class="bio-card">
-            <div class="bio-era">2008 год // Утечка «Чёрного Света»</div>
-            <h3>Утечка «Чёрного Света» и карантинный Манхэттен</h3>
-            <p>Когда в 2008 году произошла утечка вируса «Чёрный Свет», созданного в закрытых лабораториях корпорации GENTEK под прикрытием биомедицинских исследований, Манхэттен стремительно превратился в эпицентр биологической катастрофы. Обычные службы не справлялись, больницы переполнялись, а мутировавшие заражённые начали представлять смертельную угрозу даже для вооружённых сил.</p>
-            <p>Власти перекрыли мосты и транспортные пути, сделав Манхэттен жёстко контролируемой карантинной зоной. Маркус оказался втянут в события на раннем этапе реагирования и на практике убедился, что стандартная армейская тактика против мутировавших носителей даёт сбой.</p>
-          </article>
-
-          <article class="bio-card">
-            <div class="bio-era">День 10 // Заражение 68%</div>
-            <h3>Вербовка в «Чёрный Дозор» и Оперативная группа «Грифон»</h3>
-            <p>Когда стало ясно, что сил на месте не хватает для сдерживания вспышки, засекреченное спецподразделение армии США «Чёрный Дозор» (под командованием генерала Питера Рэнделла и капитана Роберта Кросса) начало отбор опытных бойцов из спецподразделений.</p>
-            <p>Офицер-куратор «Чёрного Дозора», проанализировав отчёты Вэнса о выживании в условиях начавшегося хаоса и его боевую выучку, принял решение взять Маркуса в состав резервов под жёсткий режим секретности вокруг разработок GENTEK — но без командных полномочий, как надёжного линейного бойца огневого звена. На 10-й день заражения, когда инфицированными оказались уже 68% населения Манхэттена, Вэнс вошёл в Оперативную группу «Грифон», чтобы в составе подразделения участвовать в задачах по перехвату «цели Зевс». При этом он не питает вражды к мирным жителям США и при любой возможности старается помогать выводить гражданских из опасных зон, даже если это создаёт трения с более жёсткими установками отдельных операций.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 3: БОЕВЫЕ ЭПИЗОДЫ -->
-    <section id="screen-episodes" class="screen">
-      <div class="inner-page">
-        <div class="page-header">
-          <div>
-            <div class="bio-era">РАССЕКРЕЧЕННЫЕ РАПОРТЫ</div>
-            <h2>Подтверждённые боевые эпизоды</h2>
-          </div>
-          <button class="btn-glass" onclick="switchScreen('home')">← На главный экран</button>
-        </div>
-
-        <div class="episodes-list">
-          <div class="episode-card">
-            <span class="episode-badge">ЭПИЗОД #01 // 75-Й ПОЛК РЕЙНДЖЕРОВ</span>
-            <h3>Ночной рейд и удержание правого сектора</h3>
-            <p>Во время ночного рейда и блокирования прилегающих кварталов у узлового объекта под плотным стрелковым и гранатомётным огнём удерживал правый сектор входа в проулок, подавлял огневые точки из штурмовой винтовки с подствольным гранатомётом и дымовыми боеприпасами, а после ранения напарника прикрыл его отход и держал позицию до подхода резерва.</p>
-          </div>
-
-          <div class="episode-card">
-            <span class="episode-badge">ЭПИЗОД #02 // 1-Й SFOD-D («ДЕЛЬТА»)</span>
-            <h3>Засада в городской застройке и детонация СВУ</h3>
-            <p>При скрытом выдвижении и зачистке двухэтажного строения в плотной городской застройке группа столкнулась с засадой и детонацией самодельного устройства на подходе. Получив контузию и мелкие осколочные попадания, Вэнс не поддался дезориентации, выровнял огонь звена по окнам второго этажа, выстрелами из подствольного гранатомёта отсёк подкрепление со стороны двора и помог обеспечить выход группы в точку эвакуации.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 4: АРСЕНАЛ -->
-    <section id="screen-arsenal" class="screen">
-      <div class="inner-page">
-        <div class="page-header">
-          <div>
-            <div class="bio-era">ТАКТИЧЕСКИЙ КОМПЛЕКС // НАЖМИТЕ НА УЗЛЫ ОРУЖИЯ</div>
-            <h2>Штурмовой комплекс M4A1 + M203</h2>
-          </div>
-          <button class="btn-glass" onclick="switchScreen('home')">← На главный экран</button>
-        </div>
-
-        <div class="weapon-showcase">
-          <div class="blueprint-box">
-            <div class="blueprint-top">
-              <span>CARBINE 5.56MM // M203 LAUNCHER</span>
-              <span style="color: var(--accent-amber);">Кликните по маркерам [1–4]</span>
-            </div>
-
-            <div class="rifle-stage">
-              <button class="hotspot hotspot-optic active" data-mod="optic" onclick="selectWeaponMod('optic')">1</button>
-              <button class="hotspot hotspot-rifle" data-mod="rifle" onclick="selectWeaponMod('rifle')">2</button>
-              <button class="hotspot hotspot-m203" data-mod="m203" onclick="selectWeaponMod('m203')">3</button>
-              <button class="hotspot hotspot-ammo" data-mod="ammo" onclick="selectWeaponMod('ammo')">4</button>
-              <img src="m4-m203.png" alt="Карабин M4A1 с подствольным гранатомётом M203">
-            </div>
-
-            <div class="module-tabs">
-              <button class="mod-btn active" data-mod="optic" onclick="selectWeaponMod('optic')">[1] Прицел</button>
-              <button class="mod-btn" data-mod="rifle" onclick="selectWeaponMod('rifle')">[2] Штурмовая винтовка M4A1</button>
-              <button class="mod-btn" data-mod="m203" onclick="selectWeaponMod('m203')">[3] Гранатомёт M203</button>
-              <button class="mod-btn" data-mod="ammo" onclick="selectWeaponMod('ammo')">[4] Боекомплект и дым</button>
-            </div>
-          </div>
-
-          <div class="weapon-inspector-panel" id="weapon-details"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 5: ДИРЕКТИВА -->
-    <section id="screen-directive" class="screen">
-      <div class="inner-page">
-        <div class="page-header">
-          <div>
-            <div class="bio-era">ОПЕРАТИВНАЯ ДИРЕКТИВА // МАНХЭТТЕН</div>
-            <h2>Оперативная группа «Грифон» и Цель «Зевс»</h2>
-          </div>
-          <button class="btn-glass" onclick="switchScreen('home')">← На главный экран</button>
-        </div>
-
-        <div class="bio-grid">
-          <div class="bio-card">
-            <div class="bio-era">КОМАНДОВАНИЕ И РЕЖИМ СЕКРЕТНОСТИ</div>
-            <h3>Структура подчинения</h3>
-            <p>Операция проводится засекреченным спецподразделением армии США «Чёрный Дозор» под высшим командованием <strong>генерала Питера Рэнделла</strong> и <strong>капитана Роберта Кросса</strong>.</p>
-            <p>Маркус Вэнс зачислен в состав резервов без командных полномочий — исключительно как проверенный линейный боец огневого звена. Все данные об утечке вируса «Чёрный Свет» из лабораторий корпорации <strong>GENTEK</strong> закрыты высшим грифом секретности.</p>
-          </div>
-
-          <div class="bio-card">
-            <div class="bio-era">ПРИОРИТЕТНАЯ ЗАДАЧА</div>
-            <h3>Перехват «Цели Зевс»</h3>
-            <p>На 10-й день эпидемии уровень заражения на изолированном Манхэттене достиг <strong>68% населения</strong>. Стандартная армейская тактика оказалась неэффективной против мутировавших носителей.</p>
-            <p>Задача ОГ «Грифон» — выслеживание, блокирование и перехват приоритетного объекта под кодовым обозначением <strong>«Цель Зевс»</strong>. Вэнс выполняет приказы чётко, однако его стремление спасать гражданских при эвакуации из горячих секторов остаётся главным фактором трений с командованием Blackwatch.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-top">
-        <h3 id="modal-title">Заголовок</h3>
-        <button class="close-modal" onclick="closeModal()">×</button>
-      </div>
-      <div class="modal-body" id="modal-body"></div>
-    </div>
+    </footer>
   </div>
 
   <script>
-    const canvas = document.getElementById('smoke-canvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, mouseX = 0, mouseY = 0;
+    // Изображение для бэкграунда (по умолчанию прикреплённый файл image_b1c3e3.jpg)
+    const BACKGROUND_IMAGE_URL = "image_b1c3e3.jpg";
 
-    function resizeCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX / width - 0.5) * 34;
-      mouseY = (e.clientY / height - 0.5) * 20;
-    });
-
-    const smokeTex = document.createElement('canvas');
-    smokeTex.width = 256;
-    smokeTex.height = 256;
-    const sCtx = smokeTex.getContext('2d');
-    const grad = sCtx.createRadialGradient(128, 128, 12, 128, 128, 126);
-    grad.addColorStop(0, 'rgba(195, 205, 220, 0.24)');
-    grad.addColorStop(0.5, 'rgba(135, 145, 165, 0.11)');
-    grad.addColorStop(1, 'rgba(6, 8, 12, 0)');
-    sCtx.fillStyle = grad;
-    sCtx.fillRect(0, 0, 256, 256);
-
-    const puffs = Array.from({ length: 32 }, () => ({
-      x: Math.random() * width,
-      y: height * 0.15 + Math.random() * height * 0.85,
-      size: 280 + Math.random() * 360,
-      vx: (Math.random() - 0.45) * 0.45,
-      vy: -0.18 - Math.random() * 0.28,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.0028,
-      alpha: 0.35 + Math.random() * 0.45
-    }));
-
-    function animateSmoke() {
-      ctx.clearRect(0, 0, width, height);
-      for (const p of puffs) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        if (p.y < -p.size * 0.6) {
-          p.y = height + p.size * 0.4;
-          p.x = Math.random() * width;
-        }
-        if (p.x < -p.size) p.x = width + p.size * 0.5;
-        if (p.x > width + p.size) p.x = -p.size * 0.5;
-
-        ctx.save();
-        ctx.translate(p.x + mouseX, p.y + mouseY);
-        ctx.rotate(p.rot);
-        ctx.globalAlpha = p.alpha;
-        ctx.drawImage(smokeTex, -p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
-      }
-      requestAnimationFrame(animateSmoke);
-    }
-    animateSmoke();
-
-    function switchScreen(screenName) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const targetScreen = document.getElementById('screen-' + screenName);
-      if (targetScreen) targetScreen.classList.add('active');
-      const targetBtn = document.querySelector(`.nav-btn[data-screen="${screenName}"]`);
-      if (targetBtn) targetBtn.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    const weaponData = {
-      optic: {
-        tag: 'МОДУЛЬ 01 // ПРИЦЕЛ',
-        title: 'Оптический / коллиматорный прицел',
-        desc: 'Установлен на верхнюю планку ресивера для быстрого захвата цели при работе в плотной городской застройке, удержании секторов и подавлении огневых точек.',
-        specs: [
-          ['Крепление', 'Верхняя планка Пикатинни'],
-          ['Назначение', 'Ближний и средний бой, окна зданий'],
-          ['Взаимодействие', 'Работает в паре с баллистикой / ПНВ'],
-          ['Точность', 'Мгновенный перенос огня между целями']
+    const SECTIONS = {
+      childhood: {
+        title: "Детство и выбор пути (конец 1970-х — 1980-е)",
+        paragraphs: [
+          "Маркус Вэнс вырос в рабочей семье в небольшом промышленно-портовом городке США в конце 1970-х — 1980-х годах, вдали от столичного шума. Дома держались на честном труде, взаимной выручке и простом правиле: сказал — сделай. С ранних лет он не стремился быть заводилой и не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже, много возился с техникой и проводил время на улице, привыкая рано рассчитывать на себя и сохранять самообладание.",
+          "После школы армия привлекла его понятным порядком, работой плечом к плечу с товарищами и конкретными задачами — без офисной суеты и борьбы за командные кресла."
         ]
       },
-      rifle: {
-        tag: 'МОДУЛЬ 02 // ШТУРМОВАЯ ВИНТОВКА',
-        title: 'Штурмовой карабин M4A1 (5.56×45 мм)',
-        desc: 'Основное оружие Вэнса за 12+ лет службы в 75-м полку рейнджеров и «Дельте» (Ирак, Афганистан). Обеспечивает плотный огонь звена, прикрытие напарников и удержание позиций.',
-        specs: [
-          ['Калибр', '5.56×45 мм НАТО'],
-          ['Приклад', 'Телескопический регулируемый'],
-          ['Цевьё', 'RIS с направляющими под модули'],
-          ['Специализация', 'Штурм зданий, CQB, прикрытие отхода']
+      sof: {
+        title: "Служба в спецназе США: 75-й полк рейнджеров и Delta Force (12+ лет)",
+        paragraphs: [
+          "Пройдя отбор в 75-й полк рейнджеров, а затем в 1-й оперативный отряд спецназа («Дельту»), Маркус отработал свыше двенадцати лет в боевых командировках, включая кампании в Ираке и Афганистане. Он специализировался на действиях в плотной городской застройке, разведке, штурме зданий и удержании секторов. К командным должностям не стремился: его сильная сторона — чёткое исполнение сложных задач в составе огневого звена, прикрытие напарников и сохранение холодного рассудка, когда план ломается в первые секунды боя."
+        ],
+        bullets: [
+          "Эпизод в 75-м полку рейнджеров: во время ночного рейда и блокирования прилегающих кварталов у узлового объекта под плотным стрелковым и гранатомётным огнём удерживал правый сектор входа в проулок, подавлял огневые точки из штурмовой винтовки с подствольным гранатомётом и дымовыми боеприпасами, а после ранения напарника прикрыл его отход и держал позицию до подхода резерва.",
+          "Эпизод в «Дельте» (1-й SFOD-D): при скрытом выдвижении и зачистке двухэтажного строения в плотной городской застройке группа столкнулась с засадой и детонацией самодельного устройства на подходе. Получив контузию и мелкие осколочные попадания, Вэнс не поддался дезориентации, выровнял огонь звена по окнам второго этажа, выстрелами из подствольного гранатомёта отсёк подкрепление со стороны двора и помог обеспечить выход группы в точку эвакуации."
         ]
       },
-      m203: {
-        tag: 'МОДУЛЬ 03 // ПОДСТВОЛЬНЫЙ ГРАНАТОМЁТ',
-        title: '40-мм гранатомёт M203',
-        desc: 'Крепится под стволом карабина. Позволяет подавлять огневые точки и отсекать подкрепление противника со стороны двора или проулков без смены основного оружия.',
-        specs: [
-          ['Калибр', '40×46 мм'],
-          ['Эпизод #01 (Рейнджеры)', 'Подавление огневых точек в ночном рейде'],
-          ['Эпизод #02 («Дельта»)', 'Отсечение подкрепления после детонации СВУ'],
-          ['Управление', 'Отдельный спусковой узел перед магазином']
+      manhattan: {
+        title: "2008 год: утечка «Чёрного Света» и карантинный Манхэттен",
+        paragraphs: [
+          "Когда в 2008 году произошла утечка вируса «Чёрный Свет», созданного в закрытых лабораториях корпорации GENTEK под прикрытием биомедицинских исследований, Манхэттен стремительно превратился в эпицентр биологической катастрофы. Обычные службы не справлялись, больницы переполнялись, а мутировавшие заражённые начали представлять смертельную угрозу даже для вооружённых сил.",
+          "Власти перекрыли мосты и транспортные пути, сделав Манхэттен жёстко контролируемой карантинной зоной. Маркус оказался втянут в события на раннем этапе реагирования и на практике убедился, что стандартная армейская тактика против мутировавших носителей даёт сбой."
         ]
       },
-      ammo: {
-        tag: 'МОДУЛЬ 04 // БОЕКОМПЛЕКТ И ДЫМ',
-        title: 'Магазины 5.56 мм и дымовые боеприпасы',
-        desc: 'Используется для постановки дымовой завесы при прикрытии раненых напарников и помощи гражданским при выводе из опасных зон карантинного Манхэттена.',
-        specs: [
-          ['Магазин', 'Коробчатый на 30 патронов 5.56 мм'],
-          ['Гранаты 40 мм', 'Осколочные и дымовые выстрелы'],
-          ['Тактика', 'Дымовая завеса при отходе и эвакуации'],
-          ['Против мутантов', 'Требует плотного сосредоточенного огня']
+      blackwatch: {
+        title: "Вербовка в «Чёрный Дозор» и Оперативная группа «Грифон» (10-й день, 68% заражения)",
+        paragraphs: [
+          "Когда стало ясно, что сил на месте не хватает для сдерживания вспышки, засекреченное спецподразделение армии США «Чёрный Дозор» (под командованием генерала Питера Рэнделла и капитана Роберта Кросса) начало отбор опытных бойцов из спецподразделений.",
+          "Офицер-куратор «Чёрного Дозора», проанализировав отчёты Вэнса о выживании в условиях начавшегося хаоса и его боевую выучку, принял решение взять Маркуса в состав резервов под жёсткий режим секретности вокруг разработок GENTEK — но без командных полномочий, как надёжного линейного бойца огневого звена. На 10-й день заражения, когда инфицированными оказались уже 68% населения Манхэттена, Вэнс вошёл в Оперативную группу «Грифон», чтобы в составе подразделения участвовать в задачах по перехвату «цели Зевс». При этом он не питает вражды к мирным жителям США и при любой возможности старается помогать выводить гражданских из опасных зон, даже если это создаёт трения с более жёсткими установками отдельных операций."
         ]
       }
     };
 
-    function selectWeaponMod(modKey) {
-      const data = weaponData[modKey];
-      if (!data) return;
-      document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
-      document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector(`.hotspot[data-mod="${modKey}"]`)?.classList.add('active');
-      document.querySelector(`.mod-btn[data-mod="${modKey}"]`)?.classList.add('active');
+    const EXTRA_TABS = {
+      loadout: {
+        tag: "ОГНЕВОЕ ЗВЕНО // CQB & URBAN",
+        title: "Снаряжение и специализация: Маркус «Хаунд» Вэнс",
+        html: `
+          <div class="bio-section">
+            <h3>Боевая роль</h3>
+            <p>Линейный боец огневого звена без стремления к командным креслам. Специализация — плотная городская застройка, разведка, штурм зданий, удержание секторов и прикрытие отхода группы при срыве первоначального плана.</p>
+          </div>
+          <div class="bio-section">
+            <h3>Основное вооружение и тактика</h3>
+            <ul class="bio-list">
+              <li>Штурмовая винтовка с подствольным гранатомётом — подавление огневых точек, постановка дымовых завес и отсечение подкреплений.</li>
+              <li>Работа в связке с напарниками в замкнутых пространствах и на подходах к укреплённым объектам.</li>
+              <li>Сохранение хладнокровия и управляемости звена при контузии, осколочных ранениях и засадах.</li>
+            </ul>
+          </div>
+        `
+      },
+      chronicle: {
+        tag: "ХРОНОЛОГИЯ СЛУЖБЫ",
+        title: "Ключевые вехи биографии",
+        html: `
+          <div class="bio-section">
+            <h3>Конец 1970-х — 1980-е</h3>
+            <p>Промышленно-портовый городок США, рабочая семья, правило «сказал — сделай», техника и уличная закалка, затем решение пойти в армию.</p>
+          </div>
+          <div class="bio-section">
+            <h3>12+ лет в спецназе (Ирак, Афганистан)</h3>
+            <p>75-й полк рейнджеров и 1-й оперативный отряд спецназа («Дельта»). Ночные рейды, зачистка зданий, удержание кварталов.</p>
+          </div>
+          <div class="bio-section">
+            <h3>2008 год — Манхэттен (10-й день, 68%)</h3>
+            <p>Утечка вируса «Чёрный Свет» из лабораторий GENTEK, карантин в Манхэттене, перевод в резерв «Чёрного Дозора» и служба в Оперативной группе «Грифон» по перехвату «цели Зевс».</p>
+          </div>
+        `
+      },
+      blackwatch: {
+        tag: "СЕКРЕТНЫЙ ПРОТОКОЛ // GENTEK",
+        title: "«Чёрный Дозор» и Оперативная группа «Грифон»",
+        html: `
+          <div class="bio-section">
+            <h3>Командование и режим секретности</h3>
+            <p>Засекреченное подразделение армии США под командованием генерала Питера Рэнделла и капитана Роберта Кросса. Вэнс зачислен в резерв под жёстким режимом секретности вокруг разработок GENTEK как надёжный боец линейного звена.</p>
+          </div>
+          <div class="bio-section">
+            <h3>Позиция по отношению к гражданским</h3>
+            <p>На 10-й день заражения (68% населения Манхэттена) включён в Оперативную группу «Грифон» для задач по перехвату «цели Зевс». При любой возможности помогает выводить мирных жителей США из опасных зон, несмотря на трения с жёсткими оперативными установками.</p>
+          </div>
+        `
+      },
+      squad: {
+        tag: "ОПЕРАТИВНЫЙ СОСТАВ",
+        title: "Звено и взаимодействие",
+        html: `
+          <div class="bio-section">
+            <h3>Взаимодействие в бою</h3>
+            <p>Вэнс работает на удержание флангов и секторов, прикрывает раненых товарищей до подхода резерва и выравнивает огонь звена в критические секунды боя.</p>
+          </div>
+        `
+      }
+    };
 
-      const specsHtml = data.specs.map(s => `
-        <div class="spec-item"><span>${s[0]}</span><span>${s[1]}</span></div>
-      `).join('');
+    const bgLayer = document.getElementById("bgLayer");
+    const dossierBody = document.getElementById("dossierBody");
+    const dossierTitle = document.getElementById("dossierTitle");
+    const dossierTag = document.getElementById("dossierTag");
+    const centerDossier = document.getElementById("centerDossier");
+    const restoreBtn = document.getElementById("restoreDossierBtn");
+    const hideBtn = document.getElementById("hideDossierBtn");
+    const quickToggleBtn = document.getElementById("quickToggleBtn");
 
-      document.getElementById('weapon-details').innerHTML = `
-        <div class="inspector-tag">${data.tag}</div>
-        <h3>${data.title}</h3>
-        <p>${data.desc}</p>
-        <div class="specs-list">${specsHtml}</div>
+    if (BACKGROUND_IMAGE_URL) {
+      bgLayer.style.backgroundImage = `url("${BACKGROUND_IMAGE_URL}")`;
+    }
+
+    function renderBioSection(key) {
+      const sec = SECTIONS[key];
+      if (!sec) return "";
+      const paras = sec.paragraphs.map((p) => `<p>${p}</p>`).join("");
+      const bullets = sec.bullets
+        ? `<ul class="bio-list">${sec.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`
+        : "";
+      return `
+        <div class="bio-section">
+          <h3>${sec.title}</h3>
+          ${paras}
+          ${bullets}
+        </div>
       `;
     }
-    selectWeaponMod('optic');
 
-    const modalContent = {
-      curator: {
-        title: 'Заметка офицера-куратора «Чёрного Дозора»',
-        html: `
-          <p><strong>ОПЕРАТИВНИК:</strong> Маркус «Хаунд» Вэнс (резерв ОГ «Грифон»).</p>
-          <p><strong>ОЦЕНКА:</strong> Проверен в командировках в Ираке и Афганистане (75-й полк рейнджеров и «Дельта») и на раннем этапе карантина на Манхэттене после утечки «Чёрного Света» из лабораторий GENTEK. Сохраняет самообладание при контузиях и срыве плана, не стремится к командным должностям.</p>
-          <p><strong>РИСК:</strong> Не питает вражды к мирным жителям США и старается помогать выводить гражданских из опасных зон, что создаёт трения с более жёсткими установками операций.</p>
-        `
-      },
-      quarantine: {
-        title: 'Оперативная обстановка: Манхэттен (День 10)',
-        html: `
-          <p><strong>КАРАНТИН:</strong> Мосты и пути перекрыты, Манхэттен изолирован.</p>
-          <p><strong>ЗАРАЖЕНИЕ:</strong> 68% населения на 10-й день после утечки вируса «Чёрный Свет» (GENTEK).</p>
-          <p><strong>ЗАДАЧА ОГ «ГРИФОН»:</strong> Участие в операциях по перехвату «цели Зевс» под командованием генерала Питера Рэнделла и капитана Роберта Кросса.</p>
-        `
-      },
-      telemetry: {
-        title: 'Статус оперативника: Маркус «Хаунд» Вэнс',
-        html: `
-          <p><strong>ПОДРАЗДЕЛЕНИЕ:</strong> Оперативная группа «Грифон» (резерв «Чёрного Дозора»).</p>
-          <p><strong>РОЛЬ:</strong> Линейный боец огневого звена без командных полномочий.</p>
-          <p><strong>СОСТОЯНИЕ:</strong> Активен, в строю.</p>
-        `
+    function showFullBio(highlightKey = "all") {
+      dossierTag.textContent = "ОПЕРАТИВНАЯ ГРУППА «ГРИФОН» // ЦЕЛЬ: ЗЕВС";
+      dossierTitle.textContent = "Биография: Маркус «Хаунд» Вэнс";
+      if (highlightKey === "all") {
+        dossierBody.innerHTML = Object.keys(SECTIONS).map(renderBioSection).join("");
+      } else {
+        dossierBody.innerHTML = renderBioSection(highlightKey);
       }
-    };
-
-    function openModal(key) {
-      const info = modalContent[key];
-      if (!info) return;
-      document.getElementById('modal-title').textContent = info.title;
-      document.getElementById('modal-body').innerHTML = info.html;
-      document.getElementById('modal-backdrop').classList.add('open');
+      dossierBody.scrollTop = 0;
+      setDossierVisible(true);
     }
 
-    function closeModal() {
-      document.getElementById('modal-backdrop').classList.remove('open');
+    function setDossierVisible(visible) {
+      if (visible) {
+        centerDossier.classList.remove("hidden");
+        restoreBtn.classList.remove("visible");
+      } else {
+        centerDossier.classList.add("hidden");
+        restoreBtn.classList.add("visible");
+      }
     }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((n) => n.classList.remove("active"));
+        document.querySelector('.nav-btn[data-tab="dossier"]').classList.add("active");
+        showFullBio(btn.dataset.section);
+      });
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (tab === "lobby") {
+          setDossierVisible(false);
+          return;
+        }
+
+        if (tab === "dossier") {
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelector('.mode-btn[data-section="all"]').classList.add("active");
+          showFullBio("all");
+          return;
+        }
+
+        const extra = EXTRA_TABS[tab];
+        if (extra) {
+          dossierTag.textContent = extra.tag;
+          dossierTitle.textContent = extra.title;
+          dossierBody.innerHTML = extra.html;
+          dossierBody.scrollTop = 0;
+          setDossierVisible(true);
+        }
+      });
+    });
+
+    hideBtn.addEventListener("click", () => setDossierVisible(false));
+    restoreBtn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach((n) => n.classList.remove("active"));
+      document.querySelector('.nav-btn[data-tab="dossier"]').classList.add("active");
+      showFullBio("all");
+    });
+
+    quickToggleBtn.addEventListener("click", () => {
+      const isHidden = centerDossier.classList.contains("hidden");
+      setDossierVisible(isHidden);
+    });
+
+    document.getElementById("promoCard").addEventListener("click", () => {
+      document.querySelector('.nav-btn[data-tab="blackwatch"]').click();
+    });
+
+    showFullBio("all");
   </script>
 </body>
 </html>
