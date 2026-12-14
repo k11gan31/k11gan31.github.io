@@ -9,17 +9,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #07090d;
-      --glass-bg: rgba(16, 20, 28, 0.68);
-      --glass-bg-hover: rgba(24, 30, 42, 0.85);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --glass-border-hover: rgba(255, 255, 255, 0.28);
+      --bg-base: #06080c;
+      --glass-bg: rgba(14, 18, 26, 0.72);
+      --glass-bg-hover: rgba(22, 28, 40, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border-hover: rgba(255, 255, 255, 0.3);
       --accent-red: #ef4444;
       --accent-red-soft: rgba(239, 68, 68, 0.16);
       --accent-amber: #f59e0b;
       --accent-emerald: #10b981;
       --accent-emerald-soft: rgba(16, 185, 129, 0.16);
-      --text-main: #f1f5f9;
+      --text-main: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -39,60 +39,54 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
-    /* Живой фон с дымом */
     #smoke-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       z-index: 0;
       pointer-events: none;
+      filter: blur(6px);
     }
 
-    /* Тактическая сетка поверх дыма */
-    .tactical-grid {
+    .atmosphere-vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background-image: 
-        radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.08) 0%, rgba(7, 9, 13, 0.88) 72%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 44px 44px, 44px 44px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05) 0%, rgba(6, 8, 12, 0.92) 78%),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.65) 0%, rgba(6, 8, 12, 0.15) 45%, rgba(6, 8, 12, 0.85) 100%);
     }
 
-    /* Главная оболочка интерфейса */
     .app-frame {
       position: relative;
       z-index: 2;
-      max-width: 1380px;
-      min-height: calc(100vh - 32px);
-      margin: 16px auto;
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      background: rgba(10, 13, 19, 0.55);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      max-width: 1400px;
+      min-height: calc(100vh - 28px);
+      margin: 14px auto;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      background: rgba(11, 14, 20, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    /* Верхняя навигационная панель */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 28px;
+      padding: 14px 26px;
       border-bottom: 1px solid var(--glass-border);
-      background: rgba(9, 11, 16, 0.75);
-      gap: 16px;
+      background: rgba(8, 10, 15, 0.82);
+      gap: 14px;
       flex-wrap: wrap;
       z-index: 10;
     }
@@ -100,26 +94,26 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
       user-select: none;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: grid;
       place-items: center;
-      color: var(--accent-red);
+      color: #fff;
     }
 
     .brand-title {
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       letter-spacing: 0.08em;
       color: #fff;
     }
@@ -131,7 +125,7 @@
     .nav-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
@@ -140,63 +134,59 @@
       border: 1px solid transparent;
       color: var(--text-secondary);
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
-      letter-spacing: 0.04em;
     }
 
     .nav-btn:hover {
       color: #fff;
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .nav-btn.active {
       color: #fff;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
     .status-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .status-pill {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      gap: 7px;
       border: 1px solid;
+      transition: transform 0.15s ease;
     }
 
     .status-pill:hover {
       transform: translateY(-1px);
-      filter: brightness(1.15);
     }
 
     .status-pill.danger {
       background: var(--accent-red-soft);
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.45);
       color: #fca5a5;
     }
 
     .status-pill.active-op {
       background: var(--accent-emerald-soft);
-      border-color: rgba(16, 185, 129, 0.4);
+      border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
     }
 
@@ -222,12 +212,11 @@
       50% { opacity: 0.4; transform: scale(0.8); }
     }
 
-    /* Контейнер экранов */
     .screen {
       display: none;
       flex: 1;
       position: relative;
-      animation: fadeScreen 0.3s ease;
+      animation: fadeScreen 0.28s ease;
     }
 
     .screen.active {
@@ -240,44 +229,44 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= ЭКРАН 1: ГЛАВНЫЙ HUD (КАК НА РЕФЕРЕНСЕ) ================= */
+    /* ================= ГЛАВНЫЙ ЭКРАН ================= */
     .hero-stage {
       position: relative;
       flex: 1;
       display: grid;
-      grid-template-columns: 1.15fr 0.9fr 1.05fr;
-      gap: 24px;
-      padding: 28px 32px;
+      grid-template-columns: 1.15fr 0.85fr 1.05fr;
+      gap: 22px;
+      padding: 26px 30px;
       align-items: stretch;
-      min-height: 640px;
+      min-height: 650px;
     }
 
-    /* Центральный силуэт оперативника позади карточек */
     .operative-visual {
       position: absolute;
       left: 50%;
-      bottom: 0;
-      transform: translateX(-50%);
-      width: min(620px, 90vw);
-      height: 94%;
+      top: 50%;
+      transform: translate(-50%, -48%);
+      width: min(680px, 92vw);
+      height: 88%;
       z-index: 1;
       pointer-events: none;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       overflow: hidden;
+      border-radius: 20px;
+      mask-image: radial-gradient(ellipse 75% 78% at 50% 48%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 78% at 50% 48%, #000 58%, transparent 100%);
     }
 
-    .operative-visual img,
-    .operative-visual svg {
+    .operative-visual img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: bottom center;
-      filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.95));
+      object-fit: cover;
+      object-position: center 20%;
+      filter: contrast(1.06) brightness(0.95);
     }
 
-    /* Левая и правая колонки поверх персонажа */
     .hud-col-left,
     .hud-col-right {
       position: relative;
@@ -285,7 +274,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hud-col-center {
@@ -294,18 +283,17 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding-bottom: 6px;
     }
 
     .unit-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       padding: 6px 14px;
       border-radius: 999px;
@@ -315,55 +303,54 @@
     }
 
     .hero-name {
-      font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+      font-size: clamp(2.3rem, 3.9vw, 3.5rem);
       font-weight: 800;
-      line-height: 1.06;
+      line-height: 1.04;
       letter-spacing: -0.03em;
       color: #fff;
       margin-bottom: 14px;
-      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.9);
     }
 
     .hero-name span {
-      color: var(--accent-red);
+      color: #cbd5e1;
+      font-weight: 700;
     }
 
     .hero-lead {
       color: #cbd5e1;
-      font-size: 0.96rem;
-      max-width: 440px;
-      margin-bottom: 18px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      font-size: 0.94rem;
+      max-width: 430px;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
     }
 
     .credo-box {
-      background: rgba(15, 19, 27, 0.72);
+      background: rgba(12, 16, 23, 0.76);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(12px);
-      padding: 10px 16px;
-      border-radius: 12px;
+      padding: 9px 15px;
+      border-radius: 10px;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #e2e8f0;
       width: fit-content;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hero-actions {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
     }
 
     .btn-primary {
       background: #fff;
-      color: #090b10;
+      color: #080a0f;
       border: none;
-      font-family: var(--font-sans);
       font-weight: 700;
-      font-size: 0.88rem;
-      padding: 12px 22px;
+      font-size: 0.86rem;
+      padding: 11px 20px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -375,7 +362,6 @@
     .btn-primary:hover {
       background: #e2e8f0;
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
     }
 
     .btn-glass {
@@ -383,10 +369,9 @@
       color: #fff;
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(12px);
-      font-family: var(--font-sans);
       font-weight: 600;
-      font-size: 0.88rem;
-      padding: 12px 20px;
+      font-size: 0.86rem;
+      padding: 11px 18px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -401,36 +386,33 @@
       transform: translateY(-2px);
     }
 
-    /* Стеклянные интерактивные карточки */
     .glass-card {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-radius: 18px;
-      padding: 18px 20px;
+      padding: 17px 20px;
       cursor: pointer;
       transition: all 0.22s ease;
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .glass-card:hover {
       background: var(--glass-bg-hover);
       border-color: var(--glass-border-hover);
       transform: translateY(-3px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
     }
 
     .glass-card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: #fff;
     }
@@ -438,31 +420,22 @@
     .card-hint {
       font-size: 0.68rem;
       color: var(--accent-amber);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .glass-card p {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-secondary);
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
-    /* Карточка оружия справа сверху */
-    .weapon-preview-card {
-      background: linear-gradient(145deg, rgba(22, 28, 39, 0.78), rgba(12, 15, 22, 0.85));
-    }
-
-    .weapon-mini-svg {
+    .weapon-card-img {
       width: 100%;
-      height: 82px;
+      height: 88px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 10px;
+      padding: 6px;
       margin: 6px 0 8px;
-      transition: transform 0.25s ease;
-    }
-
-    .weapon-preview-card:hover .weapon-mini-svg {
-      transform: scale(1.03);
     }
 
     .weapon-tags {
@@ -474,7 +447,7 @@
 
     .w-tag {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       padding: 3px 8px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.07);
@@ -482,7 +455,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Таблица оперативного статуса в правом нижнем углу */
     .status-rows {
       display: flex;
       flex-direction: column;
@@ -516,10 +488,10 @@
       text-align: right;
     }
 
-    /* ================= ВНУТРЕННИЕ ЭКРАНЫ (БИО, ЭПИЗОДЫ, ОРУЖИЕ, ДИРЕКТИВА) ================= */
+    /* ================= ВНУТРЕННИЕ ЭКРАНЫ ================= */
     .inner-page {
-      padding: 32px;
-      max-width: 1180px;
+      padding: 30px;
+      max-width: 1200px;
       width: 100%;
       margin: 0 auto;
     }
@@ -530,101 +502,74 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--glass-border);
     }
 
     .page-header h2 {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .page-header p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    /* Таймлайн биографии */
-    .bio-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .bio-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 24px;
-      backdrop-filter: blur(14px);
     }
 
     .bio-era {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--accent-amber);
       text-transform: uppercase;
       letter-spacing: 0.06em;
       margin-bottom: 6px;
     }
 
-    .bio-card h3 {
-      font-size: 1.18rem;
-      margin-bottom: 12px;
-      color: #fff;
-    }
-
-    .bio-card p {
-      font-size: 0.92rem;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-      line-height: 1.65;
-    }
-
-    .bio-card p:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Боевые эпизоды */
+    .bio-grid,
     .episodes-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 22px;
+      gap: 20px;
+    }
+
+    .bio-card,
+    .episode-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
     }
 
     .episode-card {
-      background: linear-gradient(160deg, rgba(239, 68, 68, 0.08), rgba(16, 20, 28, 0.8));
-      border: 1px solid rgba(239, 68, 68, 0.28);
-      border-radius: 18px;
-      padding: 24px;
+      background: linear-gradient(160deg, rgba(239, 68, 68, 0.08), rgba(14, 18, 26, 0.84));
+      border-color: rgba(239, 68, 68, 0.28);
     }
 
     .episode-badge {
       display: inline-block;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--accent-red);
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(239, 68, 68, 0.15);
       padding: 4px 10px;
       border-radius: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
+    .bio-card h3,
     .episode-card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 12px;
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: #fff;
     }
 
+    .bio-card p,
     .episode-card p {
+      font-size: 0.91rem;
       color: #cbd5e1;
-      font-size: 0.93rem;
-      line-height: 1.65;
+      margin-bottom: 10px;
+      line-height: 1.62;
     }
 
-    /* ================= ИНТЕРАКТИВНЫЙ АРСЕНАЛ (M4A1 + M203 + ПРИЦЕЛ) ================= */
+    /* ================= ИНТЕРАКТИВНЫЙ АРСЕНАЛ ================= */
     .weapon-showcase {
       display: grid;
       grid-template-columns: 1.35fr 0.95fr;
@@ -633,81 +578,77 @@
     }
 
     .blueprint-box {
-      background: rgba(11, 14, 21, 0.82);
+      background: rgba(10, 13, 19, 0.85);
       border: 1px solid var(--glass-border);
       border-radius: 20px;
-      padding: 26px;
-      position: relative;
+      padding: 24px;
     }
 
     .blueprint-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
     }
 
     .rifle-stage {
       position: relative;
       width: 100%;
-      padding: 28px 10px;
-      background: 
-        radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.08), transparent 70%),
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 24px 24px, 24px 24px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      overflow: hidden;
     }
 
-    .rifle-stage svg {
+    .rifle-stage img {
       width: 100%;
       height: auto;
+      max-height: 330px;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
     }
 
-    /* Интерактивные точки-маркеры на оружии */
     .hotspot {
       position: absolute;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: rgba(245, 158, 11, 0.25);
-      border: 2px solid var(--accent-amber);
+      background: rgba(239, 68, 68, 0.9);
+      border: 2px solid #fff;
       color: #fff;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 700;
       display: grid;
       place-items: center;
       cursor: pointer;
       transform: translate(-50%, -50%);
       transition: all 0.2s ease;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
       z-index: 5;
     }
 
     .hotspot:hover,
     .hotspot.active {
-      background: var(--accent-red);
-      border-color: #fff;
-      transform: translate(-50%, -50%) scale(1.2);
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.85);
+      background: var(--accent-amber);
+      color: #090b10;
+      transform: translate(-50%, -50%) scale(1.18);
     }
 
-    .hotspot-optic { top: 27%; left: 45%; }
-    .hotspot-rifle { top: 47%; left: 34%; }
-    .hotspot-m203  { top: 64%; left: 62%; }
-    .hotspot-ammo  { top: 72%; left: 46%; }
+    .hotspot-optic { top: 24%; left: 52%; }
+    .hotspot-rifle { top: 52%; left: 42%; }
+    .hotspot-m203  { top: 68%; left: 67%; }
+    .hotspot-ammo  { top: 76%; left: 53%; }
 
     .module-tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 18px;
+      margin-top: 16px;
     }
 
     .mod-btn {
@@ -715,18 +656,14 @@
       border: 1px solid var(--glass-border);
       color: var(--text-secondary);
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 8px 14px;
+      font-size: 0.74rem;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .mod-btn:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
+    .mod-btn:hover,
     .mod-btn.active {
       background: rgba(239, 68, 68, 0.18);
       border-color: var(--accent-red);
@@ -745,37 +682,35 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       color: var(--accent-amber);
-      text-transform: uppercase;
       margin-bottom: 6px;
     }
 
     .weapon-inspector-panel h3 {
-      font-size: 1.35rem;
-      margin-bottom: 12px;
-      color: #fff;
+      font-size: 1.3rem;
+      margin-bottom: 10px;
     }
 
     .weapon-inspector-panel p {
       font-size: 0.9rem;
       color: #cbd5e1;
-      margin-bottom: 18px;
-      line-height: 1.6;
+      margin-bottom: 16px;
+      line-height: 1.58;
     }
 
     .specs-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 9px;
     }
 
     .spec-item {
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 10px 14px;
       border-radius: 10px;
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       font-size: 0.82rem;
     }
 
@@ -787,13 +722,13 @@
     .spec-item span:last-child {
       color: #fff;
       font-weight: 600;
+      text-align: right;
     }
 
-    /* Модальное окно для быстрых сводок */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.82);
+      background: rgba(4, 6, 10, 0.84);
       backdrop-filter: blur(8px);
       z-index: 50;
       display: none;
@@ -803,7 +738,6 @@
 
     .modal-backdrop.open {
       display: grid;
-      animation: fadeScreen 0.2s ease;
     }
 
     .modal-box {
@@ -812,28 +746,22 @@
       border-radius: 20px;
       max-width: 560px;
       width: 100%;
-      padding: 26px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      padding: 24px;
     }
 
     .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-top h3 {
-      font-size: 1.15rem;
-      color: #fff;
+      margin-bottom: 12px;
     }
 
     .close-modal {
       background: rgba(255, 255, 255, 0.08);
       border: none;
       color: #fff;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       cursor: pointer;
       font-size: 1.1rem;
@@ -841,12 +769,11 @@
 
     .modal-body p {
       color: #cbd5e1;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-      line-height: 1.6;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      line-height: 1.58;
     }
 
-    /* Адаптив под планшеты и смартфоны */
     @media (max-width: 1050px) {
       .hero-stage {
         grid-template-columns: 1fr;
@@ -855,10 +782,11 @@
       .operative-visual {
         position: relative;
         left: auto;
+        top: auto;
         transform: none;
         width: 100%;
-        max-height: 380px;
-        margin: -10px auto;
+        height: 340px;
+        margin: -8px auto;
       }
       .bio-grid,
       .episodes-list,
@@ -866,32 +794,19 @@
         grid-template-columns: 1fr;
       }
     }
-
-    @media (max-width: 640px) {
-      .app-frame {
-        margin: 8px;
-        border-radius: 16px;
-      }
-      .topbar, .hero-stage, .inner-page {
-        padding: 16px;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <!-- Живой дым на фоне -->
   <canvas id="smoke-canvas"></canvas>
-  <div class="tactical-grid"></div>
+  <div class="atmosphere-vignette"></div>
 
   <div class="app-frame">
-    <!-- Верхняя панель навигации -->
     <header class="topbar">
       <div class="brand" onclick="switchScreen('home')">
         <div class="brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-            <path d="M12 8v8M8 12h8"/>
           </svg>
         </div>
         <div class="brand-title">BLACKWATCH <span>// АРХИВ</span></div>
@@ -917,106 +832,29 @@
       </div>
     </header>
 
-    <!-- ================= ЭКРАН 1: ГЛАВНЫЙ HUD ================= -->
+    <!-- ЭКРАН 1: ГЛАВНЫЙ -->
     <section id="screen-home" class="screen active">
       <div class="hero-stage">
-        
-        <!-- Центральный арт оперативника позади карточек -->
+
+        <!-- Картинка персонажа из репозитория -->
         <div class="operative-visual">
-          <!-- Если захочешь поставить свой файл картинки (например hero.png), удали <svg>...</svg> и раскомментируй строку ниже: -->
-          <!-- <img src="hero.png" alt="Маркус Хаунд Вэнс"> -->
-          <svg viewBox="0 0 600 720" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="helmetGrad" x1="300" y1="60" x2="300" y2="340" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2b313d"/>
-                <stop offset="55%" stop-color="#171b22"/>
-                <stop offset="100%" stop-color="#0b0d12"/>
-              </linearGradient>
-              <linearGradient id="visorGrad" x1="210" y1="210" x2="390" y2="265" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7c2d12"/>
-                <stop offset="35%" stop-color="#ea580c"/>
-                <stop offset="65%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#431407"/>
-              </linearGradient>
-              <linearGradient id="armorGrad" x1="300" y1="360" x2="300" y2="720" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#232833"/>
-                <stop offset="50%" stop-color="#13161d"/>
-                <stop offset="100%" stop-color="#080a0e"/>
-              </linearGradient>
-              <radialGradient id="rimLight" cx="50%" cy="22%" r="48%">
-                <stop offset="0%" stop-color="rgba(239, 68, 68, 0.28)"/>
-                <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
-              </radialGradient>
-            </defs>
-
-            <!-- Контровой свет за спиной -->
-            <circle cx="300" cy="240" r="270" fill="url(#rimLight)"/>
-
-            <!-- Плечи и бронежилет -->
-            <path d="M85 720C95 565 135 455 195 425L245 405H355L405 425C465 455 505 565 515 720H85Z" fill="url(#armorGrad)" stroke="#333b4a" stroke-width="2"/>
-            <!-- Воротник-стойка и балаклава -->
-            <path d="M225 320H375L395 435H205L225 320Z" fill="#0f1218" stroke="#262c38" stroke-width="1.5"/>
-            <path d="M235 265C235 320 262 365 300 365C338 365 365 320 365 265H235Z" fill="#12151c"/>
-
-            <!-- Шлем OPS-CORE -->
-            <path d="M182 225C182 125 232 68 300 68C368 68 418 125 418 225C418 255 406 276 392 288L378 225H222L208 288C194 276 182 255 182 225Z" fill="url(#helmetGrad)" stroke="#3f4859" stroke-width="2"/>
-            <!-- Крепление ПНВ на лбу (NVG Shroud) -->
-            <path d="M276 112H324L330 164L300 176L270 164L276 112Z" fill="#12151c" stroke="#475569" stroke-width="1.5"/>
-            <circle cx="300" cy="142" r="11" fill="#090b0f" stroke="#64748b" stroke-width="1.5"/>
-            <!-- Рельсы шлема -->
-            <path d="M186 195L218 188V216L186 222V195Z" fill="#1e2430" stroke="#475569"/>
-            <path d="M414 195L382 188V216L414 222V195Z" fill="#1e2430" stroke="#475569"/>
-
-            <!-- Активные наушники (гарнитура) -->
-            <rect x="160" y="205" width="34" height="74" rx="14" fill="#181c24" stroke="#475569" stroke-width="2"/>
-            <rect x="406" y="205" width="34" height="74" rx="14" fill="#181c24" stroke="#475569" stroke-width="2"/>
-            <!-- Микрофон гарнитуры -->
-            <path d="M414 268C402 308 365 322 318 324" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
-            <rect x="304" y="317" width="22" height="13" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-
-            <!-- Баллистические очки с оранжевым фильтром -->
-            <path d="M214 214H386L378 262C374 272 362 276 346 276H314L300 262L286 276H254C238 276 226 272 222 262L214 214Z" fill="url(#visorGrad)" stroke="#94a3b8" stroke-width="2.5"/>
-            <!-- Блик на визоре -->
-            <path d="M228 222H286L272 254H232L228 222Z" fill="rgba(255,255,255,0.16)"/>
-            <path d="M316 222H372L366 254H324L316 222Z" fill="rgba(255,255,255,0.12)"/>
-
-            <!-- Разгрузка Plate Carrier, подсумки и ремни -->
-            <path d="M215 430H385L402 680H198L215 430Z" fill="#161a23" stroke="#2e3646" stroke-width="2"/>
-            <!-- Плечевые лямки -->
-            <rect x="215" y="405" width="34" height="110" rx="6" fill="#1e2430" stroke="#3b4456"/>
-            <rect x="351" y="405" width="34" height="110" rx="6" fill="#1e2430" stroke="#3b4456"/>
-            <!-- Стропы MOLLE и подсумки -->
-            <rect x="224" y="535" width="44" height="92" rx="6" fill="#11141c" stroke="#3b4456" stroke-width="1.5"/>
-            <rect x="278" y="535" width="44" height="92" rx="6" fill="#11141c" stroke="#3b4456" stroke-width="1.5"/>
-            <rect x="332" y="535" width="44" height="92" rx="6" fill="#11141c" stroke="#3b4456" stroke-width="1.5"/>
-            <!-- Шеврон Blackwatch на груди -->
-            <rect x="262" y="458" width="76" height="36" rx="5" fill="#0c0f15" stroke="#ef4444" stroke-width="1.2"/>
-            <text x="300" y="480" fill="#ef4444" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">BW // HOUND</text>
-          </svg>
+          <img src="hero.png" alt="Маркус Хаунд Вэнс">
         </div>
 
-        <!-- ЛЕВАЯ КОЛОНКА -->
         <div class="hud-col-left">
           <div>
             <div class="unit-pill">СПЕЦОПЕРАЦИИ АРМИИ США • ОГ «ГРИФОН»</div>
             <h1 class="hero-name">Маркус <span>«Хаунд»</span><br>Вэнс</h1>
             <p class="hero-lead">
-              12+ лет в спецназе США (75-й полк рейнджеров и 1-й SFOD-D «Дельта»). Линейный оперативник огневого звена, прикомандированный к резерву «Чёрного Дозора».
+              12+ лет в спецназе США (75-й полк рейнджеров и 1-й SFOD-D «Дельта»). Линейный оперативник огневого звена в резерве «Чёрного Дозора».
             </p>
             <div class="credo-box">«Сказал — сделай. Держи сектор, прикрывай своих.»</div>
-
             <div class="hero-actions">
-              <button class="btn-primary" onclick="switchScreen('bio')">
-                Изучить биографию
-                <span>→</span>
-              </button>
-              <button class="btn-glass" onclick="switchScreen('episodes')">
-                Боевые отчёты (2)
-              </button>
+              <button class="btn-primary" onclick="switchScreen('bio')">Изучить биографию →</button>
+              <button class="btn-glass" onclick="switchScreen('episodes')">Боевые отчёты (2)</button>
             </div>
           </div>
 
-          <!-- Карточка 1: Подготовка и база -->
           <div class="glass-card" onclick="switchScreen('bio')">
             <div class="glass-card-header">
               <span>Подготовка и база</span>
@@ -1028,7 +866,6 @@
           </div>
         </div>
 
-        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА (Заметка куратора внизу поверх бронежилета) -->
         <div class="hud-col-center">
           <div class="glass-card" onclick="openModal('curator')">
             <div class="glass-card-header">
@@ -1041,34 +878,13 @@
           </div>
         </div>
 
-        <!-- ПРАВАЯ КОЛОНКА -->
         <div class="hud-col-right">
-          <!-- Карточка 2: Интерактивный переход к оружию -->
-          <div class="glass-card weapon-preview-card" onclick="switchScreen('arsenal')">
+          <div class="glass-card" onclick="switchScreen('arsenal')">
             <div class="glass-card-header">
               <span>Снаряжение и арсенал</span>
-              <span class="card-hint">Осмотреть 3D/Схему →</span>
+              <span class="card-hint">Осмотреть схему →</span>
             </div>
-
-            <!-- Мини-схема карабина M4A1 + M203 -->
-            <svg class="weapon-mini-svg" viewBox="0 0 420 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Приклад -->
-              <path d="M18 42H78V66L32 82L18 76V42Z" fill="#272e3b" stroke="#64748b" stroke-width="1.5"/>
-              <!-- Ресивер -->
-              <rect x="78" y="38" width="115" height="32" rx="3" fill="#1e2430" stroke="#94a3b8" stroke-width="1.5"/>
-              <!-- Коллиматорный прицел -->
-              <rect x="115" y="18" width="46" height="18" rx="3" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-              <circle cx="138" cy="27" r="3" fill="#ef4444"/>
-              <!-- Магазин -->
-              <path d="M150 70H176L184 104L158 106L150 70Z" fill="#181d27" stroke="#64748b" stroke-width="1.5"/>
-              <!-- Цевьё и ствол -->
-              <rect x="193" y="40" width="112" height="22" rx="2" fill="#232a37" stroke="#64748b" stroke-width="1.5"/>
-              <rect x="305" y="46" width="88" height="8" fill="#475569"/>
-              <rect x="385" y="44" width="16" height="12" fill="#1e293b" stroke="#94a3b8"/>
-              <!-- Подствольный гранатомёт M203 -->
-              <rect x="196" y="63" width="104" height="18" rx="4" fill="#111622" stroke="#ef4444" stroke-width="1.5"/>
-            </svg>
-
+            <img class="weapon-card-img" src="m4-m203.png" alt="M4A1 + M203">
             <p><strong style="color:#fff;">M4A1 + подствольный гранатомёт M203</strong></p>
             <div class="weapon-tags">
               <span class="w-tag">Коллиматор</span>
@@ -1077,7 +893,6 @@
             </div>
           </div>
 
-          <!-- Карточка 3: Боевая задача -->
           <div class="glass-card" onclick="switchScreen('directive')">
             <div class="glass-card-header">
               <span>Боевая задача // Цель «Зевс»</span>
@@ -1088,7 +903,6 @@
             </p>
           </div>
 
-          <!-- Карточка 4: Оперативный статус -->
           <div class="glass-card" onclick="openModal('quarantine')">
             <div class="glass-card-header">
               <span>Оперативный статус</span>
@@ -1114,7 +928,7 @@
       </div>
     </section>
 
-    <!-- ================= ЭКРАН 2: ПОЛНАЯ БИОГРАФИЯ ================= -->
+    <!-- ЭКРАН 2: БИОГРАФИЯ -->
     <section id="screen-bio" class="screen">
       <div class="inner-page">
         <div class="page-header">
@@ -1129,56 +943,40 @@
           <article class="bio-card">
             <div class="bio-era">Конец 1970-х — 1980-е</div>
             <h3>Детство и выбор пути</h3>
-            <p>
-              Маркус Вэнс вырос в рабочей семье в небольшом промышленно-портовом городке США в конце 1970-х — 1980-х годах, вдали от столичного шума. Дома держались на честном труде, взаимной выручке и простом правиле: <em>«сказал — сделай»</em>.
-            </p>
-            <p>
-              С ранних лет он не стремился быть заводилой и не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже, много возился с техникой и проводил время на улице, привыкая рано рассчитывать на себя и сохранять самообладание. После школы армия привлекла его понятным порядком, работой плечом к плечу с товарищами и конкретными задачами — без офисной суеты и борьбы за командные кресла.
-            </p>
+            <p>Маркус Вэнс вырос в рабочей семье в небольшом промышленно-портовом городке США в конце 1970-х — 1980-х годах, вдали от столичного шума. Дома держались на честном труде, взаимной выручке и простом правиле: <em>«сказал — сделай»</em>.</p>
+            <p>С ранних лет он не стремился быть заводилой и не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже, много возился с техникой и проводил время на улице, привыкая рано рассчитывать на себя и сохранять самообладание. После школы армия привлекла его понятным порядком, работой плечом к плечу с товарищами и конкретными задачами — без офисной суеты и борьбы за командные кресла.</p>
           </article>
 
           <article class="bio-card">
             <div class="bio-era">12+ лет службы // Ирак и Афганистан</div>
             <h3>Служба в спецназе США: 75-й полк рейнджеров и Delta Force</h3>
-            <p>
-              Пройдя отбор в 75-й полк рейнджеров, а затем в 1-й оперативный отряд спецназа («Дельту»), Маркус отработал свыше двенадцати лет в боевых командировках, включая кампании в Ираке и Афганистане.
-            </p>
-            <p>
-              Он специализировался на действиях в плотной городской застройке, разведке, штурме зданий и удержании секторов. К командным должностям не стремился: его сильная сторона — чёткое исполнение сложных задач в составе огневого звена, прикрытие напарников и сохранение холодного рассудка, когда план ломается в первые секунды боя.
-            </p>
+            <p>Пройдя отбор в 75-й полк рейнджеров, а затем в 1-й оперативный отряд спецназа («Дельту»), Маркус отработал свыше двенадцати лет в боевых командировках, включая кампании в Ираке и Афганистане.</p>
+            <p>Он специализировался на действиях в плотной городской застройке, разведке, штурме зданий и удержании секторов. К командным должностям не стремился: его сильная сторона — чёткое исполнение сложных задач в составе огневого звена, прикрытие напарников и сохранение холодного рассудка, когда план ломается в первые секунды боя.</p>
           </article>
 
           <article class="bio-card">
-            <div class="bio-era">2008 год // Нулевой день вспышки</div>
+            <div class="bio-era">2008 год // Утечка «Чёрного Света»</div>
             <h3>Утечка «Чёрного Света» и карантинный Манхэттен</h3>
-            <p>
-              Когда в 2008 году произошла утечка вируса «Чёрный Свет», созданного в закрытых лабораториях корпорации GENTEK под прикрытием биомедицинских исследований, Манхэттен стремительно превратился в эпицентр биологической катастрофы. Обычные службы не справлялись, больницы переполнялись, а мутировавшие заражённые начали представлять смертельную угрозу даже для вооружённых сил.
-            </p>
-            <p>
-              Власти перекрыли мосты и транспортные пути, сделав Манхэттен жёстко контролируемой карантинной зоной. Маркус оказался втянут в события на раннем этапе реагирования и на практике убедился, что стандартная армейская тактика против мутировавших носителей даёт сбой.
-            </p>
+            <p>Когда в 2008 году произошла утечка вируса «Чёрный Свет», созданного в закрытых лабораториях корпорации GENTEK под прикрытием биомедицинских исследований, Манхэттен стремительно превратился в эпицентр биологической катастрофы. Обычные службы не справлялись, больницы переполнялись, а мутировавшие заражённые начали представлять смертельную угрозу даже для вооружённых сил.</p>
+            <p>Власти перекрыли мосты и транспортные пути, сделав Манхэттен жёстко контролируемой карантинной зоной. Маркус оказался втянут в события на раннем этапе реагирования и на практике убедился, что стандартная армейская тактика против мутировавших носителей даёт сбой.</p>
           </article>
 
           <article class="bio-card">
             <div class="bio-era">День 10 // Заражение 68%</div>
             <h3>Вербовка в «Чёрный Дозор» и Оперативная группа «Грифон»</h3>
-            <p>
-              Когда стало ясно, что сил на месте не хватает для сдерживания вспышки, засекреченное спецподразделение армии США «Чёрный Дозор» (под командованием генерала Питера Рэнделла и капитана Роберта Кросса) начало отбор опытных бойцов из спецподразделений.
-            </p>
-            <p>
-              Офицер-куратор «Чёрного Дозора», проанализировав отчёты Вэнса о выживании в условиях начавшегося хаоса и его боевую выучку, принял решение взять Маркуса в состав резервов под жёсткий режим секретности вокруг разработок GENTEK — но без командных полномочий, как надёжного линейного бойца огневого звена. На 10-й день заражения, когда инфицированными оказались уже 68% населения Манхэттена, Вэнс вошёл в Оперативную группу «Грифон», чтобы в составе подразделения участвовать в задачах по перехвату «цели Зевс». При этом он не питает вражды к мирным жителям США и при любой возможности старается помогать выводить гражданских из опасных зон, даже если это создаёт трения с более жёсткими установками отдельных операций.
-            </p>
+            <p>Когда стало ясно, что сил на месте не хватает для сдерживания вспышки, засекреченное спецподразделение армии США «Чёрный Дозор» (под командованием генерала Питера Рэнделла и капитана Роберта Кросса) начало отбор опытных бойцов из спецподразделений.</p>
+            <p>Офицер-куратор «Чёрного Дозора», проанализировав отчёты Вэнса о выживании в условиях начавшегося хаоса и его боевую выучку, принял решение взять Маркуса в состав резервов под жёсткий режим секретности вокруг разработок GENTEK — но без командных полномочий, как надёжного линейного бойца огневого звена. На 10-й день заражения, когда инфицированными оказались уже 68% населения Манхэттена, Вэнс вошёл в Оперативную группу «Грифон», чтобы в составе подразделения участвовать в задачах по перехвату «цели Зевс». При этом он не питает вражды к мирным жителям США и при любой возможности старается помогать выводить гражданских из опасных зон, даже если это создаёт трения с более жёсткими установками отдельных операций.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ================= ЭКРАН 3: БОЕВЫЕ ЭПИЗОДЫ ================= -->
+    <!-- ЭКРАН 3: БОЕВЫЕ ЭПИЗОДЫ -->
     <section id="screen-episodes" class="screen">
       <div class="inner-page">
         <div class="page-header">
           <div>
-            <div class="bio-era">РАССЕКРЕЧЕННЫЕ РАПОРТЫ //JSOC ARCHIVE</div>
+            <div class="bio-era">РАССЕКРЕЧЕННЫЕ РАПОРТЫ</div>
             <h2>Подтверждённые боевые эпизоды</h2>
           </div>
           <button class="btn-glass" onclick="switchScreen('home')">← На главный экран</button>
@@ -1188,23 +986,19 @@
           <div class="episode-card">
             <span class="episode-badge">ЭПИЗОД #01 // 75-Й ПОЛК РЕЙНДЖЕРОВ</span>
             <h3>Ночной рейд и удержание правого сектора</h3>
-            <p>
-              Во время ночного рейда и блокирования прилегающих кварталов у узлового объекта под плотным стрелковым и гранатомётным огнём удерживал правый сектор входа в проулок, подавлял огневые точки из штурмовой винтовки с подствольным гранатомётом и дымовыми боеприпасами, а после ранения напарника прикрыл его отход и держал позицию до подхода резерва.
-            </p>
+            <p>Во время ночного рейда и блокирования прилегающих кварталов у узлового объекта под плотным стрелковым и гранатомётным огнём удерживал правый сектор входа в проулок, подавлял огневые точки из штурмовой винтовки с подствольным гранатомётом и дымовыми боеприпасами, а после ранения напарника прикрыл его отход и держал позицию до подхода резерва.</p>
           </div>
 
           <div class="episode-card">
             <span class="episode-badge">ЭПИЗОД #02 // 1-Й SFOD-D («ДЕЛЬТА»)</span>
             <h3>Засада в городской застройке и детонация СВУ</h3>
-            <p>
-              При скрытом выдвижении и зачистке двухэтажного строения в плотной городской застройке группа столкнулась с засадой и детонацией самодельного устройства на подходе. Получив контузию и мелкие осколочные попадания, Вэнс не поддался дезориентации, выровнял огонь звена по окнам второго этажа, выстрелами из подствольного гранатомёта отсёк подкрепление со стороны двора и помог обеспечить выход группы в точку эвакуации.
-            </p>
+            <p>При скрытом выдвижении и зачистке двухэтажного строения в плотной городской застройке группа столкнулась с засадой и детонацией самодельного устройства на подходе. Получив контузию и мелкие осколочные попадания, Вэнс не поддался дезориентации, выровнял огонь звена по окнам второго этажа, выстрелами из подствольного гранатомёта отсёк подкрепление со стороны двора и помог обеспечить выход группы в точку эвакуации.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= ЭКРАН 4: ИНТЕРАКТИВНЫЙ АРСЕНАЛ ================= -->
+    <!-- ЭКРАН 4: АРСЕНАЛ -->
     <section id="screen-arsenal" class="screen">
       <div class="inner-page">
         <div class="page-header">
@@ -1216,93 +1010,34 @@
         </div>
 
         <div class="weapon-showcase">
-          <!-- Левая часть: схема винтовки с кликабельными точками -->
           <div class="blueprint-box">
             <div class="blueprint-top">
-              <span>СХЕМА: CARBINE 5.56MM // M203 LAUNCHER</span>
+              <span>CARBINE 5.56MM // M203 LAUNCHER</span>
               <span style="color: var(--accent-amber);">Кликните по маркерам [1–4]</span>
             </div>
 
             <div class="rifle-stage">
-              <!-- Интерактивные маркеры прямо поверх оружия -->
-              <button class="hotspot hotspot-optic active" data-mod="optic" onclick="selectWeaponMod('optic')" title="Прицельный комплекс">1</button>
-              <button class="hotspot hotspot-rifle" data-mod="rifle" onclick="selectWeaponMod('rifle')" title="Штурмовая винтовка M4A1">2</button>
-              <button class="hotspot hotspot-m203" data-mod="m203" onclick="selectWeaponMod('m203')" title="Подствольный гранатомёт M203">3</button>
-              <button class="hotspot hotspot-ammo" data-mod="ammo" onclick="selectWeaponMod('ammo')" title="Боекомплект и дымовые гранаты">4</button>
-
-              <!-- Детализированный SVG карабина M4A1 + M203 -->
-              <svg viewBox="0 0 760 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Телескопический приклад -->
-                <path d="M26 96H135V142L58 176L26 164V96Z" fill="#1e2430" stroke="#64748b" stroke-width="2"/>
-                <rect x="44" y="108" width="54" height="14" rx="3" fill="#0f131a" stroke="#475569"/>
-                <!-- Буферная трубка -->
-                <rect x="135" y="100" width="44" height="22" fill="#2a3242" stroke="#64748b" stroke-width="1.5"/>
-
-                <!-- Ствольная коробка (Upper & Lower Receiver) -->
-                <g id="svg-part-rifle">
-                  <path d="M179 92H352V148H275L262 162H225L210 148H179V92Z" fill="#1b212c" stroke="#94a3b8" stroke-width="2"/>
-                  <!-- Пистолетная рукоять -->
-                  <path d="M186 148H220L208 214L174 208L186 148Z" fill="#141820" stroke="#64748b" stroke-width="2"/>
-                  <!-- Планка Пикатинни сверху -->
-                  <rect x="182" y="84" width="168" height="8" fill="#334155"/>
-                </g>
-
-                <!-- Коллиматорный прицел с магнифером -->
-                <g id="svg-part-optic">
-                  <rect x="235" y="46" width="96" height="36" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.2"/>
-                  <rect x="252" y="54" width="62" height="20" rx="3" fill="#1e293b"/>
-                  <circle cx="283" cy="64" r="4" fill="#ef4444"/>
-                  <rect x="248" y="82" width="70" height="6" fill="#f59e0b"/>
-                </g>
-
-                <!-- Магазин 5.56x45 -->
-                <g id="svg-part-ammo">
-                  <path d="M282 148H334L348 228L296 234L282 148Z" fill="#161b24" stroke="#64748b" stroke-width="2"/>
-                  <line x1="292" y1="172" x2="334" y2="168" stroke="#334155" stroke-width="2"/>
-                  <line x1="296" y1="196" x2="338" y2="192" stroke="#334155" stroke-width="2"/>
-                </g>
-
-                <!-- Цевьё RIS и ствол -->
-                <rect x="352" y="94" width="185" height="36" rx="3" fill="#202734" stroke="#64748b" stroke-width="2"/>
-                <!-- Вентиляционные отверстия цевья -->
-                <line x1="368" y1="104" x2="520" y2="104" stroke="#475569" stroke-width="2" stroke-dasharray="10 6"/>
-                <line x1="368" y1="118" x2="520" y2="118" stroke="#475569" stroke-width="2" stroke-dasharray="10 6"/>
-                <!-- Мушка и газоотвод -->
-                <path d="M537 94H562L554 64H542L537 94Z" fill="#1e2430" stroke="#64748b" stroke-width="1.5"/>
-                <!-- Ствол и пламегаситель -->
-                <rect x="537" y="106" width="165" height="12" fill="#475569"/>
-                <rect x="698" y="103" width="34" height="18" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-
-                <!-- Подствольный гранатомёт M203 -->
-                <g id="svg-part-m203">
-                  <rect x="356" y="132" width="178" height="34" rx="6" fill="#121722" stroke="#ef4444" stroke-width="2.2"/>
-                  <rect x="372" y="140" width="110" height="18" rx="3" fill="#1e2533" stroke="#475569"/>
-                  <!-- Спусковой узел M203 перед магазином -->
-                  <path d="M336 138H362V176H342L336 138Z" fill="#0f131a" stroke="#ef4444" stroke-width="1.5"/>
-                  <!-- Дульный срез ствола M203 -->
-                  <rect x="534" y="136" width="18" height="26" rx="2" fill="#334155" stroke="#94a3b8"/>
-                </g>
-              </svg>
+              <button class="hotspot hotspot-optic active" data-mod="optic" onclick="selectWeaponMod('optic')">1</button>
+              <button class="hotspot hotspot-rifle" data-mod="rifle" onclick="selectWeaponMod('rifle')">2</button>
+              <button class="hotspot hotspot-m203" data-mod="m203" onclick="selectWeaponMod('m203')">3</button>
+              <button class="hotspot hotspot-ammo" data-mod="ammo" onclick="selectWeaponMod('ammo')">4</button>
+              <img src="m4-m203.png" alt="Карабин M4A1 с подствольным гранатомётом M203">
             </div>
 
-            <!-- Кнопки быстрого выбора узлов -->
             <div class="module-tabs">
-              <button class="mod-btn active" data-mod="optic" onclick="selectWeaponMod('optic')">[1] Прицельный комплекс</button>
-              <button class="mod-btn" data-mod="rifle" onclick="selectWeaponMod('rifle')">[2] Карабин M4A1</button>
+              <button class="mod-btn active" data-mod="optic" onclick="selectWeaponMod('optic')">[1] Прицел</button>
+              <button class="mod-btn" data-mod="rifle" onclick="selectWeaponMod('rifle')">[2] Штурмовая винтовка M4A1</button>
               <button class="mod-btn" data-mod="m203" onclick="selectWeaponMod('m203')">[3] Гранатомёт M203</button>
               <button class="mod-btn" data-mod="ammo" onclick="selectWeaponMod('ammo')">[4] Боекомплект и дым</button>
             </div>
           </div>
 
-          <!-- Правая часть: карточка с характеристиками выбранного модуля -->
-          <div class="weapon-inspector-panel" id="weapon-details">
-            <!-- Заполняется скриптом -->
-          </div>
+          <div class="weapon-inspector-panel" id="weapon-details"></div>
         </div>
       </div>
     </section>
 
-    <!-- ================= ЭКРАН 5: ДИРЕКТИВА ГРИФОН ================= -->
+    <!-- ЭКРАН 5: ДИРЕКТИВА -->
     <section id="screen-directive" class="screen">
       <div class="inner-page">
         <div class="page-header">
@@ -1317,31 +1052,22 @@
           <div class="bio-card">
             <div class="bio-era">КОМАНДОВАНИЕ И РЕЖИМ СЕКРЕТНОСТИ</div>
             <h3>Структура подчинения</h3>
-            <p>
-              Операция проводится засекреченным спецподразделением армии США «Чёрный Дозор» под высшим командованием <strong>генерала Питера Рэнделла</strong> и <strong>капитана Роберта Кросса</strong>.
-            </p>
-            <p>
-              Маркус Вэнс зачислен в состав резервов без командных полномочий — исключительно как проверенный линейный боец огневого звена. Все данные об утечке вируса «Чёрный Свет» из лабораторий корпорации <strong>GENTEK</strong> закрыты высшим грифом секретности.
-            </p>
+            <p>Операция проводится засекреченным спецподразделением армии США «Чёрный Дозор» под высшим командованием <strong>генерала Питера Рэнделла</strong> и <strong>капитана Роберта Кросса</strong>.</p>
+            <p>Маркус Вэнс зачислен в состав резервов без командных полномочий — исключительно как проверенный линейный боец огневого звена. Все данные об утечке вируса «Чёрный Свет» из лабораторий корпорации <strong>GENTEK</strong> закрыты высшим грифом секретности.</p>
           </div>
 
           <div class="bio-card">
             <div class="bio-era">ПРИОРИТЕТНАЯ ЗАДАЧА</div>
             <h3>Перехват «Цели Зевс»</h3>
-            <p>
-              На 10-й день эпидемии уровень заражения на изолированном Манхэттене достиг <strong>68% населения</strong>. Стандартная армейская тактика оказалась неэффективной против мутировавших носителей.
-            </p>
-            <p>
-              Задача ОГ «Грифон» — выслеживание, блокирование и перехват приоритетного объекта под кодовым обозначением <strong>«Цель Зевс»</strong>. Вэнс выполняет приказы чётко, однако его стремление спасать гражданских при эвакуации из горячих секторов остаётся главным фактором трений с командованием Blackwatch.
-            </p>
+            <p>На 10-й день эпидемии уровень заражения на изолированном Манхэттене достиг <strong>68% населения</strong>. Стандартная армейская тактика оказалась неэффективной против мутировавших носителей.</p>
+            <p>Задача ОГ «Грифон» — выслеживание, блокирование и перехват приоритетного объекта под кодовым обозначением <strong>«Цель Зевс»</strong>. Вэнс выполняет приказы чётко, однако его стремление спасать гражданских при эвакуации из горячих секторов остаётся главным фактором трений с командованием Blackwatch.</p>
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Модальное окно для быстрых сводок -->
-  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-top">
         <h3 id="modal-title">Заголовок</h3>
@@ -1352,12 +1078,9 @@
   </div>
 
   <script>
-    /* ================= 1. ЖИВОЙ ДЫМ И ИСКРЫ НА CANVAS ================= */
     const canvas = document.getElementById('smoke-canvas');
     const ctx = canvas.getContext('2d');
-
-    let width, height;
-    let mouseX = 0, mouseY = 0;
+    let width, height, mouseX = 0, mouseY = 0;
 
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
@@ -1367,54 +1090,38 @@
     resizeCanvas();
 
     window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX / width - 0.5) * 28;
-      mouseY = (e.clientY / height - 0.5) * 18;
+      mouseX = (e.clientX / width - 0.5) * 34;
+      mouseY = (e.clientY / height - 0.5) * 20;
     });
 
-    // Создаём мягкую процедурную текстуру клуба дыма
     const smokeTex = document.createElement('canvas');
     smokeTex.width = 256;
     smokeTex.height = 256;
     const sCtx = smokeTex.getContext('2d');
-    const grad = sCtx.createRadialGradient(128, 128, 10, 128, 128, 125);
-    grad.addColorStop(0, 'rgba(175, 185, 200, 0.16)');
-    grad.addColorStop(0.45, 'rgba(130, 140, 158, 0.08)');
-    grad.addColorStop(1, 'rgba(10, 13, 19, 0)');
+    const grad = sCtx.createRadialGradient(128, 128, 12, 128, 128, 126);
+    grad.addColorStop(0, 'rgba(195, 205, 220, 0.24)');
+    grad.addColorStop(0.5, 'rgba(135, 145, 165, 0.11)');
+    grad.addColorStop(1, 'rgba(6, 8, 12, 0)');
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, 256, 256);
 
-    // Облака дыма позади героя
-    const puffs = Array.from({ length: 26 }, (_, i) => ({
+    const puffs = Array.from({ length: 32 }, () => ({
       x: Math.random() * width,
-      y: height * 0.25 + Math.random() * height * 0.75,
-      size: 240 + Math.random() * 320,
-      vx: (Math.random() - 0.45) * 0.38,
-      vy: -0.15 - Math.random() * 0.25,
+      y: height * 0.15 + Math.random() * height * 0.85,
+      size: 280 + Math.random() * 360,
+      vx: (Math.random() - 0.45) * 0.45,
+      vy: -0.18 - Math.random() * 0.28,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.0025,
-      alpha: 0.25 + Math.random() * 0.45,
-      tintRed: i % 5 === 0
-    }));
-
-    // Мелкие пепельные искры в воздухе
-    const embers = Array.from({ length: 24 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 1 + Math.random() * 1.8,
-      vx: (Math.random() - 0.3) * 0.5,
-      vy: -0.35 - Math.random() * 0.55,
-      alpha: 0.3 + Math.random() * 0.6
+      vRot: (Math.random() - 0.5) * 0.0028,
+      alpha: 0.35 + Math.random() * 0.45
     }));
 
     function animateSmoke() {
       ctx.clearRect(0, 0, width, height);
-
-      // Отрисовка клубов дыма
       for (const p of puffs) {
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vRot;
-
         if (p.y < -p.size * 0.6) {
           p.y = height + p.size * 0.4;
           p.x = Math.random() * width;
@@ -1429,83 +1136,63 @@
         ctx.drawImage(smokeTex, -p.size / 2, -p.size / 2, p.size, p.size);
         ctx.restore();
       }
-
-      // Отрисовка искр
-      for (const e of embers) {
-        e.x += e.vx;
-        e.y += e.vy;
-        if (e.y < -10) {
-          e.y = height + 10;
-          e.x = Math.random() * width;
-        }
-        ctx.beginPath();
-        ctx.arc(e.x + mouseX * 1.4, e.y + mouseY * 1.4, e.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 158, 11, ${e.alpha})`;
-        ctx.fill();
-      }
-
       requestAnimationFrame(animateSmoke);
     }
     animateSmoke();
 
-    /* ================= 2. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ================= */
     function switchScreen(screenName) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
       const targetScreen = document.getElementById('screen-' + screenName);
       if (targetScreen) targetScreen.classList.add('active');
-
       const targetBtn = document.querySelector(`.nav-btn[data-screen="${screenName}"]`);
       if (targetBtn) targetBtn.classList.add('active');
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* ================= 3. ИНТЕРАКТИВНЫЙ ИНСПЕКТОР ОРУЖИЯ ================= */
     const weaponData = {
       optic: {
-        tag: 'МОДУЛЬ 01 // ПРИЦЕЛЬНЫЙ КОМПЛЕКС',
-        title: 'Коллиматорный прицел CQB',
-        desc: 'Установлен на верхнюю планку Пикатинни для мгновенного захвата цели двумя открытыми глазами при зачистке плотной городской застройки, лестничных пролётов и узких проулков.',
+        tag: 'МОДУЛЬ 01 // ПРИЦЕЛ',
+        title: 'Оптический / коллиматорный прицел',
+        desc: 'Установлен на верхнюю планку ресивера для быстрого захвата цели при работе в плотной городской застройке, удержании секторов и подавлении огневых точек.',
         specs: [
-          ['Кратность', '1x (без параллакса)'],
-          ['Прицельная марка', 'Красная точка 2 MOA'],
-          ['Назначение', 'Ближний бой (CQB) и подавление оконных проёмов'],
-          ['Совместимость', 'Работа в паре с баллистическими очками']
+          ['Крепление', 'Верхняя планка Пикатинни'],
+          ['Назначение', 'Ближний и средний бой, окна зданий'],
+          ['Взаимодействие', 'Работает в паре с баллистикой / ПНВ'],
+          ['Точность', 'Мгновенный перенос огня между целями']
         ]
       },
       rifle: {
-        tag: 'МОДУЛЬ 02 // ОСНОВНОЕ ВООРУЖЕНИЕ',
+        tag: 'МОДУЛЬ 02 // ШТУРМОВАЯ ВИНТОВКА',
         title: 'Штурмовой карабин M4A1 (5.56×45 мм)',
-        desc: 'Проверенный в командировках в Ираке и Афганистане карабин спецподразделений США. Сбалансирован для работы в составе огневого звена, удержания секторов и прикрытия отхода напарников.',
+        desc: 'Основное оружие Вэнса за 12+ лет службы в 75-м полку рейнджеров и «Дельте» (Ирак, Афганистан). Обеспечивает плотный огонь звена, прикрытие напарников и удержание позиций.',
         specs: [
           ['Калибр', '5.56×45 мм НАТО'],
-          ['Режим огня', 'Одиночный / Автоматический'],
-          ['Цевьё', 'Алюминиевое RIS с планками Пикатинни'],
-          ['Обслуживание', 'Полевая доводка и чистка самим Вэнсом']
+          ['Приклад', 'Телескопический регулируемый'],
+          ['Цевьё', 'RIS с направляющими под модули'],
+          ['Специализация', 'Штурм зданий, CQB, прикрытие отхода']
         ]
       },
       m203: {
         tag: 'МОДУЛЬ 03 // ПОДСТВОЛЬНЫЙ ГРАНАТОМЁТ',
         title: '40-мм гранатомёт M203',
-        desc: 'Ключевой инструмент Вэнса для мгновенного подавления огневых точек и отсечения подкреплений противника без смены основного оружия. Неоднократно спасал звено при попадании в засаду.',
+        desc: 'Крепится под стволом карабина. Позволяет подавлять огневые точки и отсекать подкрепление противника со стороны двора или проулков без смены основного оружия.',
         specs: [
-          ['Калибр', '40×46 мм низкоскоростной'],
-          ['Применение (Рейнджеры)', 'Подавление огневых точек в ночном рейде'],
-          ['Применение (Дельта)', 'Отсечение подкрепления со стороны двора после СВУ'],
-          ['Перезарядка', 'Однозарядный, скользящий вперёд ствол']
+          ['Калибр', '40×46 мм'],
+          ['Эпизод #01 (Рейнджеры)', 'Подавление огневых точек в ночном рейде'],
+          ['Эпизод #02 («Дельта»)', 'Отсечение подкрепления после детонации СВУ'],
+          ['Управление', 'Отдельный спусковой узел перед магазином']
         ]
       },
       ammo: {
-        tag: 'МОДУЛЬ 04 // БОЕКОМПЛЕКТ И СПЕЦСРЕДСТВА',
-        title: 'Боепитание и дымовые выстрелы',
-        desc: 'Вэнс комбинирует стандартные магазины на 30 патронов с набором 40-мм осколочных и дымовых гранат. Дымовые выстрелы используются для постановки завесы при эвакуации раненых напарников и гражданских.',
+        tag: 'МОДУЛЬ 04 // БОЕКОМПЛЕКТ И ДЫМ',
+        title: 'Магазины 5.56 мм и дымовые боеприпасы',
+        desc: 'Используется для постановки дымовой завесы при прикрытии раненых напарников и помощи гражданским при выводе из опасных зон карантинного Манхэттена.',
         specs: [
-          ['Магазины', 'STANAG 30 патронов (5.56 мм)'],
-          ['Гранаты 40 мм (ОФ)', 'Осколочно-фугасные для зачистки укрытий'],
-          ['Гранаты 40 мм (Дым)', 'Прикрытие отхода под плотным огнём'],
-          ['Эффективность против мутантов', 'Ограниченная — требует плотного сосредоточенного огня']
+          ['Магазин', 'Коробчатый на 30 патронов 5.56 мм'],
+          ['Гранаты 40 мм', 'Осколочные и дымовые выстрелы'],
+          ['Тактика', 'Дымовая завеса при отходе и эвакуации'],
+          ['Против мутантов', 'Требует плотного сосредоточенного огня']
         ]
       }
     };
@@ -1513,20 +1200,13 @@
     function selectWeaponMod(modKey) {
       const data = weaponData[modKey];
       if (!data) return;
-
       document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
       document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
-
-      const activeSpot = document.querySelector(`.hotspot[data-mod="${modKey}"]`);
-      const activeBtn = document.querySelector(`.mod-btn[data-mod="${modKey}"]`);
-      if (activeSpot) activeSpot.classList.add('active');
-      if (activeBtn) activeBtn.classList.add('active');
+      document.querySelector(`.hotspot[data-mod="${modKey}"]`)?.classList.add('active');
+      document.querySelector(`.mod-btn[data-mod="${modKey}"]`)?.classList.add('active');
 
       const specsHtml = data.specs.map(s => `
-        <div class="spec-item">
-          <span>${s[0]}</span>
-          <span>${s[1]}</span>
-        </div>
+        <div class="spec-item"><span>${s[0]}</span><span>${s[1]}</span></div>
       `).join('');
 
       document.getElementById('weapon-details').innerHTML = `
@@ -1536,34 +1216,31 @@
         <div class="specs-list">${specsHtml}</div>
       `;
     }
-
-    // Инициализация первого модуля оружия при загрузке
     selectWeaponMod('optic');
 
-    /* ================= 4. МОДАЛЬНЫЕ ОКНА ================= */
     const modalContent = {
       curator: {
-        title: 'Секретная заметка офицера-куратора «Чёрного Дозора»',
+        title: 'Заметка офицера-куратора «Чёрного Дозора»',
         html: `
-          <p><strong>ОБЪЕКТ:</strong> Вэнс, Маркус (позывной «Хаунд»).</p>
-          <p><strong>ОЦЕНКА:</strong> Проанализированы рапорты о выживании субъекта в первые дни после утечки штамма «Чёрный Свет» и досье за 12+ лет службы в 75-м полку рейнджеров и 1-м SFOD-D («Дельта»). Боец сохраняет абсолютное хладнокровие при контузиях и срыве плана.</p>
-          <p><strong>ОГРАНИЧЕНИЕ:</strong> Зачислен в резерв ОГ «Грифон» без командных полномочий и без допуска к закрытым протоколам GENTEK. Вэнс не проявляет враждебности к гражданскому населению США и при любой возможности выводит мирных жителей из-под огня, что противоречит жёстким директивам зачистки.</p>
+          <p><strong>ОПЕРАТИВНИК:</strong> Маркус «Хаунд» Вэнс (резерв ОГ «Грифон»).</p>
+          <p><strong>ОЦЕНКА:</strong> Проверен в командировках в Ираке и Афганистане (75-й полк рейнджеров и «Дельта») и на раннем этапе карантина на Манхэттене после утечки «Чёрного Света» из лабораторий GENTEK. Сохраняет самообладание при контузиях и срыве плана, не стремится к командным должностям.</p>
+          <p><strong>РИСК:</strong> Не питает вражды к мирным жителям США и старается помогать выводить гражданских из опасных зон, что создаёт трения с более жёсткими установками операций.</p>
         `
       },
       quarantine: {
         title: 'Оперативная обстановка: Манхэттен (День 10)',
         html: `
-          <p><strong>СТАТУС КАРАНТИНА:</strong> Мосты и тоннели полностью перекрыты силами армии США и «Чёрного Дозора».</p>
-          <p><strong>УРОВЕНЬ ЗАРАЖЕНИЯ:</strong> 68% населения острова инфицировано вирусом «Чёрный Свет» (разработка корпорации GENTEK).</p>
-          <p><strong>ПРИОРИТЕТ ОГ «ГРИФОН»:</strong> Обнаружение и перехват «Цели Зевс» в условиях плотной городской застройки.</p>
+          <p><strong>КАРАНТИН:</strong> Мосты и пути перекрыты, Манхэттен изолирован.</p>
+          <p><strong>ЗАРАЖЕНИЕ:</strong> 68% населения на 10-й день после утечки вируса «Чёрный Свет» (GENTEK).</p>
+          <p><strong>ЗАДАЧА ОГ «ГРИФОН»:</strong> Участие в операциях по перехвату «цели Зевс» под командованием генерала Питера Рэнделла и капитана Роберта Кросса.</p>
         `
       },
       telemetry: {
         title: 'Статус оперативника: Маркус «Хаунд» Вэнс',
         html: `
-          <p><strong>ПОДРАЗДЕЛЕНИЕ:</strong> Оперативная группа «Грифон» (резерв Blackwatch).</p>
-          <p><strong>РОЛЬ В ЗВЕНЕ:</strong> Линейный боец огневого звена (специалист CQB / огневая поддержка).</p>
-          <p><strong>СОСТОЯНИЕ:</strong> Боеготов. Прошлые осколочные ранения и контузия (полученные в «Дельте») полностью компенсированы.</p>
+          <p><strong>ПОДРАЗДЕЛЕНИЕ:</strong> Оперативная группа «Грифон» (резерв «Чёрного Дозора»).</p>
+          <p><strong>РОЛЬ:</strong> Линейный боец огневого звена без командных полномочий.</p>
+          <p><strong>СОСТОЯНИЕ:</strong> Активен, в строю.</p>
         `
       }
     };
