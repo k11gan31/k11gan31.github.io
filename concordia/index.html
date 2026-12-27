@@ -26,8 +26,8 @@ dialog::backdrop{background:#020912ce;backdrop-filter:blur(9px)}dialog .row{padd
 @media(max-width:850px){nav{display:none}nav.open{display:flex;position:absolute;top:64px;left:0;right:0;height:auto;background:#06111c;z-index:5;flex-direction:column;gap:0;padding:15px}nav button{height:46px}header{height:64px}#menu{display:block;font-size:24px}#sound{margin-left:auto}.brand{font-size:18px}.brand svg{width:32px}main{height:calc(100svh - 64px)}h1{font-size:14vw}.chapter{max-width:49%}#track{width:27%}}
 @media(max-width:650px){
 main{min-height:640px}main:before{background-size:auto 77%;background-position:77% top}main:after{background:linear-gradient(0deg,#050d15 23%,transparent 58%),linear-gradient(50deg,#050d15 22%,transparent 66%)}article{margin:auto 0 0;padding:0 0 30px}h1{font-size:min(21vw,11svh);margin:.14em 0 .33em}.label{font-size:10px;letter-spacing:2px;gap:10px}.label:before{width:24px}#sound span,#track{display:none}.actions button,.primary,.outline{padding:0 12px;letter-spacing:1px;font-size:10px;height:48px;gap:9px}.actions button:first-child{flex:1}.actions{gap:10px}#inspect{top:37%;left:79%;width:34px;height:34px}footer{height:103px}.chapter{max-width:65%}.chapter strong{font-size:16px}.square{width:39px;height:39px}.micro{font-size:10px}p{font-size:17px}.entry{font-size:16px;gap:12px}}
-</style><link rel="stylesheet" href="reader.css?v=4">
-<link rel="stylesheet" href="memory.css?v=4"><link rel="stylesheet" href="orbit.css"><header><a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 7L23 40 16 14 23 20 32 14 25 40 45 7 35 12 42 3 24 14 6 3 13 12Z"/></svg>МЕРИИЛ ФЕТТ</a>
+</style><link rel="stylesheet" href="reader.css?v=5">
+<link rel="stylesheet" href="memory.css?v=5"><link rel="stylesheet" href="orbit.css?v=5"><link rel="stylesheet" href="visor.css"><link rel="preload" as="font" href="mandalor.ttf" crossorigin><header><a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 7L23 40 16 14 23 20 32 14 25 40 45 7 35 12 42 3 24 14 6 3 13 12Z"/></svg>МЕРИИЛ ФЕТТ</a>
 <nav><button onclick="list()">Главы</button><button onclick="dossier()">Досье</button><button onclick="dossier(true)">Броня</button><button onclick="inventory(1)">Навыки</button><button id="duet" onclick="location.hash='arena'">Два взгляда</button></nav>
 <button id="door" onclick="location.hash='armory'">Оружейная →</button><button id="sound" aria-label="Музыка" aria-pressed="false">♫ Музыка</button><button id="menu" aria-label="Меню">☰</button></header>
 <main>
@@ -35,10 +35,10 @@ main{min-height:640px}main:before{background-size:auto 77%;background-position:7
 <div id="globe" aria-label="Повернуть объект"></div>
 <div id="placeArt"></div>
 <div id="flight">
-<div class="micro" id="sector"></div><h1 id="destination"></h1><p id="intro"></p>
+<div class="micro" id="sector"></div><h1 id="destination"></h1><span id="sigil" class="mando" aria-hidden="true"></span><p id="intro"></p>
 <div class="actions"><button class="jump" id="enter">Начать спуск <span>↓</span></button><button id="continue" onclick="readChapter()"></button></div>
 </div>
-<div id="ground" inert><button id="up">← На орбиту</button><div class="micro" id="where"></div><h2 id="landing"></h2><div id="routes"></div></div>
+<div id="ground" inert><button id="up">← На орбиту</button><div class="micro" id="where"></div><h2 id="landing"></h2><span id="shipcode" class="mando" aria-hidden="true">ALIIT FETT</span><div id="routes"></div></div>
 <div id="pathbar"><button id="prevStop" aria-label="Назад">←</button><div id="places"></div><button id="nextStop" aria-label="Вперёд">→</button></div>
 </main>
 <section hidden id="duo">
@@ -46,9 +46,9 @@ main{min-height:640px}main:before{background-size:auto 77%;background-position:7
 <div id="comic"><div id="left"></div><div id="right"></div><b>Мериил</b><b>Кад</b><input aria-label="Переключить воспоминание" type="range" min="0" max="100" value="50"></div>
 <div id="speech"></div></section>
 <section id="room" hidden>
-<div id="stage"></div><div id="roomtop"><button id="exit">← Главная</button><button id="skip">К стенду ↠</button><button id="fx">Звук вкл</button></div>
+<div id="stage"></div><div id="roomtop"><button id="exit">← Главная</button><button id="skip">К стенду →</button><button id="fx">Звук вкл</button></div>
 <div id="labels"></div><div id="toolbox"></div><div id="flash"></div>
 </section>
 <audio id="music" src="wind.mp3" preload="none" loop></audio>
 <section id="reader" hidden></section><dialog><div class="row"><button id="back" class="micro"></button><button class="square" aria-label="Закрыть" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
-<script src="archive.js?v=4"></script><script src="app.js?v=4"></script><script src="memory.js?v=4"></script><script type="module" src="studio.js?v=4"></script><script src="route.js"></script><script type="module" src="orbit.js"></script></html>
+<script src="archive.js?v=5"></script><script src="app.js?v=5"></script><script src="memory.js?v=5"></script><script type="module" src="studio.js?v=5"></script><script src="route.js?v=5"></script><script type="module" src="orbit.js?v=5"></script></html>

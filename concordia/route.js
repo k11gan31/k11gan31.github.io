@@ -29,6 +29,7 @@ function choose(i,quiet=false){
  main.style.setProperty('--tint',tint)
  $('#sector').textContent=pad(stopIndex+1)+' / 05　 ·　 '+kind
  $('#destination').textContent=name
+ $('#sigil').textContent=['CONCORDIA','PEREKRESTOK','NAR SHADDAA','X-77','KOLODETS'][stopIndex]
  $('#intro').textContent=about
  $('#landing').textContent=name
  $('#where').textContent='Ледяной ветер　 /　 '+kind

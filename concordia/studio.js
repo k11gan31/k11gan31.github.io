@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {batch,group,box,mesh,tube,light,build,glove,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=4'
+import {entry} from './cabin.js'
+import {batch,group,box,mesh,tube,light,build,firingHand,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=5'
 const renderer=(()=>{try{return new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return null}})()
 const stage=$('#stage'),info=$('#toolbox'),labels=$('#labels')
 const titles=['WESTAR-35','Наручи','WESTAR-11','Виброкатана','Вибронож','NT-242c']
@@ -8,7 +9,7 @@ function fallback(){
  window.openRack=active=>{
  if(!active)return
  $('#skip').hidden=true
- info.innerHTML='<h2>Оружейная</h2><small>3D недоступно в этом браузере. Открыты иллюстрации.</small><div>'+titles.map((t,i)=>'<button onclick="detail('+i+')">'+t+'</button>').join('')+'</div>'
+ info.innerHTML='<span class="mando" aria-hidden="true">ALIIT FETT</span><h2>Оружейная</h2><small>3D недоступно в этом браузере. Открыты иллюстрации.</small><div>'+titles.map((t,i)=>'<button onclick="detail('+i+')">'+t+'</button>').join('')+'</div>'
  }
  place()
 }
@@ -19,10 +20,15 @@ function start(){
  scene.add(cam);light(scene)
  const mist=new T.FogExp2(0x101923,.02)
  
- const rack=group(scene),range=group(scene),holder=group(scene),hand=glove()
- cam.add(hand)
+ let animT=0,slow=false
+ const rack=group(scene),range=group(scene),holder=group(scene),cabin=entry(scene,cam,stage)
+ cabin.reset()
  const offhand=group(scene)
- let mode='desk',index=0,models=[],rackItems=[],zoom=1,yaw=-.45,pitch=.16,t0=0,tick=0,dirty=true,drag=null,opening=0,score=0,shots=0,fireAt=-1,prev=0,step=-1,turn=0,armed=false
+ const hands=[firingHand(-1),firingHand(1),firingHand(-1,'support')]
+ const aimPoint=new T.Vector3(0,0,-11)
+ let roomStarted=false,prevTimeWalk=-1
+ const legends=['WESTAR 35','BESKAR','WESTAR 11','VIBROKATANA','VIBROKNIFE','NT 242C']
+ let mode='desk',index=0,models=[],rackItems=[],zoom=1,yaw=-.45,pitch=.16,t0=0,dirty=true,drag=null,score=0,shots=0,fireAt=-1,prev=0
  let twin,bolt,flare,reticle
  const targets=[],wallGuns=[],ease=t=>t*t*(3-2*t),clamp=t=>Math.max(0,Math.min(1,t))
  let moving=false
@@ -41,7 +47,9 @@ function start(){
  function size(){
  const w=canvas.parentNode.clientWidth,h=canvas.parentNode.clientHeight
  if(!w||!h)return
- renderer.setPixelRatio(Math.min(1.55,devicePixelRatio,1440/w,1120/h));renderer.setSize(w,h,false)
+ const walking=mode==='walk'
+ const limit=walking?(slow?540:1180):1570
+ renderer.setPixelRatio(Math.min(1.75,devicePixelRatio,limit/w,(walking&&slow?570:1310)/h));renderer.setSize(w,h,false)
  cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true
  }
  function setup(){
@@ -53,7 +61,7 @@ function start(){
  const mount=group(g);wallGuns.push(mount);const model=a.clone();mount.add(model);model.scale.setScalar((i===1?2.21:i===0?2.55:3.36)/a.userData.width)
  model.position.y=.15;model.rotation.x=.19
  if(i===0){
- const second=model.clone();second.position.set(.22,.31,-.23);model.position.set(-.22,.03,.14);mount.add(second)}
+ const second=model.clone();second.position.set(.35,.435,-.21);model.position.set(-.31,-.08,.14);mount.add(second)}
  box(g,black,0,0,-.62,4.22,2.4,.22)
  box(g,grip,0,0,-.49,3.94,2.13,.06)
  for(let j=-4;j<=4;j++)box(g,black,0,j*.205,-.447,3.94,.053,.035)
@@ -127,7 +135,8 @@ function start(){
  launch=m==='inspect'&&mode==='rack'&&!reduced
  scene.fog=null
  rack.position.set(0,0,0)
- mode=m;dirty=true;t0=now();drag=null;backLight.intensity=0;auto=false;vx=vy=0
+ const resizeAfterMove=mode==='walk'||m==='walk'
+ mode=m;if(resizeAfterMove)size();dirty=true;t0=now();drag=null;backLight.intensity=0;auto=false;vx=vy=0
  $('#room').dataset.mode=m
  for(let gun of wallGuns)gun.visible=true
  scope=false;cam.fov=41;cam.updateProjectionMatrix();$('#stage').classList.remove('scoped')
@@ -136,13 +145,15 @@ function start(){
  $('#skip').hidden=m!=='walk';$('#exit').textContent=['inspect','range'].includes(m)?(m==='range'?'← Осмотр':'← Стенд'):'← Главная'
  labels.innerHTML='';info.innerHTML=''
  rack.visible=['walk','rack'].includes(m);range.visible=m==='range'
- holder.visible=['inspect','range'].includes(m);hand.visible=m==='walk'
+ holder.visible=['inspect','range'].includes(m)
+ cabin.reset()
+ if(m==='walk')roomStarted=false
  offhand.visible=m==='range'&&index===0
  if(reticle)reticle.hidden=!range.visible
  scene.background=m==='inspect'?null:new T.Color(0x080c11)
- if(m==='walk'){step=-1;info.innerHTML='<h2>Ледяной ветер</h2><small>Оружейная палуба</small>'}
+ if(m==='walk'){info.innerHTML='<h2>Ледяной ветер</h2><small>Оружейная палуба</small>'}
  if(m==='rack'){
- info.innerHTML='<h2>Оружейная</h2><small>Выбери предмет на стенде</small>'
+ info.innerHTML='<span class="mando" aria-hidden="true">ALIIT FETT</span><h2>Оружейная</h2><small>Выбери предмет на стенде</small>'
  titles.forEach((s,i)=>{
  const b=document.createElement('button');b.innerHTML='<span>'+s+'</span>';b.onclick=()=>inspect(i);labels.append(b)
  })
@@ -150,12 +161,13 @@ function start(){
  }
  function inspect(i){
  index=i;state('inspect');sfx('tick')
- goal=zoom=1;yaw=-.34;pitch=.23
+ goal=zoom=1;yaw=i===0?-.35:-.34;pitch=i===0?.35:.23
  if(launch)wallGuns[i].visible=false
- holder.clear();holder.add(models[i])
+ holder.clear();offhand.clear();holder.add(models[i])
+ models[i].position.set(0,0,0)
  twin=null
- if(i===0){twin=models[0].clone();holder.add(twin);twin.position.set(.3,.19,-.47);models[0].position.set(-.19,-.06,0)}
- info.innerHTML='<h2>'+items[i][0]+'</h2><small>Потяни, чтобы повернуть · Масштаб кнопками или колесом</small><div>'+btn('out','−')+btn('reset','Сброс')+btn('view','Облёт')+btn('in','+')+btn('ref','Досье')+btn('test',i===3||i===4?'Взмах':'В тир →')+'</div>'
+ if(i===0){twin=models[0].clone();holder.add(twin);twin.position.set(.36,.57,-.72);models[0].position.set(-.36,-.46,.16)}
+ info.innerHTML='<span class="mando" aria-hidden="true">'+legends[i]+'</span><h2>'+items[i][0]+'</h2><small>Потяни, чтобы повернуть · Масштаб кнопками или колесом</small><div>'+btn('out','−')+btn('reset','Сброс')+btn('view','Облёт')+btn('in','+')+btn('ref','Досье')+btn('test',i===3||i===4?'Взмах':'В тир →')+'</div>'
  $('#out').onclick=()=>scale(.82);$('#in').onclick=()=>scale(1.22);$('#reset').onclick=()=>inspect(i)
  $('#view').onclick=()=>{
  auto=!auto;inspectStart=now()
@@ -172,6 +184,22 @@ function start(){
  offhand.clear()
  if(twin){offhand.add(twin);twin.position.set(0,0,0)}
  models[index].position.set(0,0,0)
+ aimPoint.set(0,0,-11)
+ const origin=new T.Vector3().fromArray(models[index].userData.origin)
+ function bind(root,h,x,y,z,scale,roll){
+  root.add(h);h.position.set(x,y,z).add(origin);h.scale.setScalar(scale);h.rotation.set(0,0,roll)
+ }
+ if(index===0){
+  bind(holder,hands[1],1.29,-.52,0,1.12,.20)
+  bind(offhand,hands[0],1.29,-.52,0,1.12,.20)
+ }else if(index===1){
+  bind(holder,hands[1],-1.5,-.11,0,1.11,-.12)
+  bind(holder,hands[2],.03,-.58,-.16,1.48,0)
+ }else{
+  bind(holder,hands[1],.50,-.85,0,1.35,.1)
+  bind(holder,hands[2],-1.62,-.31,-.01,1.42,.02)
+ }
+ for(const a of targets)delete a.userData.hit
  reticle.style.left='50%';reticle.style.top='50%'
  info.innerHTML='<h2 id="results">Попадания · 0 / 0</h2><small>Коснись мишени или стреляй по центру пробелом</small><div>'+btn('center','Огонь')+(index===5?btn('scope','Оптика ×3'):'')+btn('clear','Сброс')+'</div>'
  hitTime=-10
@@ -181,16 +209,50 @@ function start(){
  }
  $('#center').onclick=()=>fire(0,0);$('#clear').onclick=shootMode
  }
+ // The same local bore axis is used on both sides. Build an upright
+ // orthonormal frame, aligning local -X to the reticle from the muzzle.
+ const basis=new T.Matrix4(),up=new T.Vector3(0,1,0)
+ const vecX=new T.Vector3(),vecY=new T.Vector3(),vecZ=new T.Vector3()
+ const axis=new T.Vector3(0,0,1),mouth=new T.Vector3()
+ function pose(obj,side,recoil,draw){
+ const slim=Math.min(1,cam.aspect/.9)
+ const span=index===0?(.60+.17*slim):[0,.72,1.12,0,0,1.54][index]*(.73+.27*slim)
+ const unit=span/models[index].userData.width
+ obj.scale.setScalar(unit)
+ const x=side*Math.min(.425,(index===0?.299:.356)*cam.aspect)
+ const y=index===0?-.198:index===1?-.352:-.333
+ obj.position.set(x,y-draw*.5-(scope?.61:0),-1.41+recoil*.085)
+ const m=models[index].userData.muzzle
+ mouth.copy(obj.position)
+ for(let n=0;n<3;n++){
+  vecX.subVectors(mouth,aimPoint).normalize()
+  vecZ.crossVectors(vecX,up).normalize()
+  vecY.crossVectors(vecZ,vecX)
+  obj.quaternion.setFromRotationMatrix(basis.makeBasis(vecX,vecY,vecZ))
+  mouth.fromArray(m).multiplyScalar(unit).applyQuaternion(obj.quaternion).add(obj.position)
+ }
+ obj.rotateOnAxis(axis,-recoil*.155+draw*.52)
+ obj.updateMatrixWorld(true)
+ }
+ function aimAt(x,y){
+ const r=new T.Raycaster();r.setFromCamera({x,y},cam)
+ r.ray.at(-10.8/r.ray.direction.z,aimPoint)
+ dirty=true
+ return r
+ }
  function fire(x,y){
  if(mode!=='range'||now()-fireAt<[.16,.36,.21,0,0,.55][index])return
  fireAt=now();shots++;sfx(index)
  reticle.style.left=(x+1)*50+'%';reticle.style.top=(1-y)*50+'%'
- let ray=new T.Raycaster();ray.setFromCamera({x,y},cam)
+ let ray=aimAt(x,y)
  const hit=ray.intersectObjects(targets.flatMap(a=>a.children.slice(0,6)),false)[0]
  if(hit){hitTime=fireAt;particles.position.copy(hit.point);score++;hit.object.parent.userData.hit=fireAt;sfx('hit')}
  $('#results').textContent='Попадания · '+score+' / '+shots
  const emitter=index===0&&shots%2?offhand:holder
- let start=emitter.localToWorld(new T.Vector3(-models[index].userData.width*.494,[.41,.72,.27,0,0,0][index],0))
+ if(hit)aimPoint.copy(hit.point)
+ pose(holder,1,0,0)
+ if(index===0)pose(offhand,-1,0,0)
+ let start=emitter.localToWorld(new T.Vector3().fromArray(models[index].userData.muzzle))
  $('#flash').animate([{opacity:.68},{opacity:0}],{duration:145})
  const end=hit?hit.point:ray.ray.at(13,new T.Vector3())
  bolt.position.copy(start).lerp(end,.5);bolt.scale.z=start.distanceTo(end);bolt.lookAt(end)
@@ -221,7 +283,7 @@ function start(){
  drag={x:e.clientX,y:e.clientY,yaw,pitch}
  }
  canvas.onpointermove=e=>{
- if(mode==='range'){reticle.style.left=e.clientX+'px';reticle.style.top=e.clientY+'px'}
+ if(mode==='range'){aimAt(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight);reticle.style.left=e.clientX+'px';reticle.style.top=e.clientY+'px'}
  if(!drag)return
  let dx=e.clientX-drag.x
 
@@ -232,11 +294,11 @@ function start(){
  dirty=true
  }
  canvas.onpointerup=e=>{
- drag=null;turn=0;dirty=true
+ drag=null;dirty=true
  }
- canvas.onpointercancel=()=>{drag=null;turn=0;dirty=true}
+ canvas.onpointercancel=()=>{drag=null;dirty=true}
  canvas.onwheel=e=>{if(mode==='inspect'){e.preventDefault();scale(e.deltaY>0?.9:1.1)}}
- let angle=0
+
  function frame(){
  requestAnimationFrame(frame)
  if(mode==='desk'||document.hidden||!canvas.clientWidth||modal.open)return
@@ -247,24 +309,22 @@ function start(){
  dirty=false
  cam.position.set(0,0,0);cam.rotation.set(0,0,0)
  if(mode==='walk'||mode==='rack'){
- const d=rackLayout(),v=mode==='walk'?Math.min(1,elapsed/3.25):1
- cam.position.z=d+9*(1-v*v*(3-2*v))
+ const d=rackLayout()
  if(mode==='walk'){
- const a=Math.sin(v*PI);cam.rotation.z=.009*Math.sin(v*PI*5)*a
- cam.position.y=Math.sin(v*PI*10)*.08*a;cam.position.x=Math.sin(v*PI*5)*.11*a
- if(Math.floor(v*5)!==step){step=Math.floor(v*5);sfx('step')}
- hand.position.set(.32*cam.aspect,-1.72+1.55*Math.sin(Math.min(1,v*1.25)*PI),-2.83)
- hand.scale.setScalar(Math.min(.58,.86*cam.aspect))
- hand.rotation.set(-.24+Math.sin(v*PI*3)*.13,-.58+Math.sin(v*PI*2)*.62,.37-.25*a)
- hand.userData.fingers.forEach((o,i)=>o.rotation.x=-.12-1.26*Math.pow(Math.sin(clamp((v-.18-i*.014)*2.9)*PI),2))
- if(v>=1)state('rack')
- }else drawLabels()
+  if(!roomStarted){t0=t;animT=0;roomStarted=true;prevTimeWalk=t}
+  if(animT>0&&t-prevTimeWalk>.09&&!slow){slow=true;size()}
+  animT=Math.min(t-t0,animT+.32)
+  prevTimeWalk=t
+  cabin.walk(animT,d)
+  rack.visible=animT>=1.74
+  if(animT>=5.93){state('rack');cam.position.set(0,0,d);cam.rotation.set(0,0,0);drawLabels()}
+ }else {cam.position.z=d;drawLabels()}
  }else if(mode==='inspect'){
  cam.position.z=6
  const progress=launch?ease(clamp(elapsed/.86)):1
  const life=elapsed
  const swing=(index===3||index===4)&&dt<.7?Math.sin(dt/.7*PI)**2:0
- const s=Math.min(cam.aspect*3.62,index<2?2.94:5.13)/models[index].userData.width
+ const s=Math.min(cam.aspect*(index===0?3.16:3.62),index===0?2.85:index===1?2.94:5.13)/models[index].userData.width
  const dist=rackLayout(),origin=rackItems[index].position
  rack.visible=progress<1
  if(rack.visible){scene.fog=mist;mist.density=progress*.125}else scene.fog=null
@@ -282,27 +342,15 @@ function start(){
  const pivot=launch?Math.sin(progress*PI):0
  const base=(index===1?2.21:index===0?2.55:3.36)/models[index].userData.width
  holder.scale.setScalar(T.MathUtils.lerp(base,s*zoom,progress))
- holder.rotation.set(.19+(pitch-.19+rotate)*progress,yaw*progress+swing*1.26-pivot*.5,swing*1.37+.12*pivot,'YXZ')
+ holder.rotation.set(.19+(pitch-.19+rotate)*progress,yaw*progress+swing*1.26-pivot*.5,swing*1.37+.12*pivot+(index===0?.095*progress:0),'YXZ')
  holder.position.set(origin.x*(1-progress),(.15+origin.y)*(1-progress)+progress*.22+.12*pivot,-(dist-6)*(1-progress))
  backLight.position.set(-4+8*clamp(life/1.1),1.6,1.5)
  backLight.intensity=3+10*Math.sin(clamp(life/1.1)*PI)
  }else{
  const recoil=reduced?0:Math.exp(-dt*12)*Math.sin(dt*34)*1.94,sign=index===0&&shots%2?-1:1
- const length=[.77,.81,1.22,0,0,1.58][index]*Math.min(1,.66+.46*cam.aspect)
- holder.scale.setScalar(length/models[index].userData.width)
- holder.rotation.set(-.1-(sign===1?recoil*.13:0),-1.32,0,'YXZ')
- if(index===0){
- offhand.scale.copy(holder.scale)
- offhand.rotation.set(-.1-(sign===-1?recoil*.13:0),1.32,0,'YXZ')
- offhand.position.set(-Math.min(.46,.51*cam.aspect),-.355,-1.29+(sign===-1?recoil*.2:0))
- }
- holder.position.set(Math.min(.46,.51*cam.aspect),-.355,-1.29+(sign===1?recoil*.2:0))
- if(!reduced&&elapsed<.51){
- const draw=1-ease(elapsed/.51)
- holder.position.y-=draw*.62;holder.rotation.x+=draw*.48
- offhand.position.y-=draw*.62;offhand.rotation.x+=draw*.48
- }
- if(scope)holder.position.y-=.55
+ const draw=reduced?0:1-ease(clamp(elapsed/.51))
+ pose(holder,1,sign===1?recoil:0,draw)
+ if(index===0)pose(offhand,-1,sign===-1?recoil:0,draw)
  const since=t-hitTime
  particles.visible=since<.48
  if(particles.visible)particles.children.forEach((p,i)=>{

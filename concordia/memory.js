@@ -23,6 +23,9 @@ function sfx(key){
  source.connect(filter).connect(gain).connect(ac.destination);source.start()
  }
  if(key==='flight'){noise(3800,70,2.8,.42);tone(175,33,1.66,.32,'sine');tone(66,100,.9,.09,'triangle',.46)}
+ else if(key==='scan'){tone(640,1280,.32,.045,'sine');tone(680,1380,.33,.025,'triangle',.18)}
+ else if(key==='unlock'){tone(970,970,.14,.07,'sine');tone(1470,1470,.22,.06,'sine',.1)}
+ else if(key==='gate'){noise(1800,130,1.55,.42);tone(58,24,1.72,.16,'triangle');tone(86,38,.31,.24,'sine',1.25)}
  else if(key==='tick'){noise(1300,510,.15,.32);tone(247,100,.09,.08,'triangle')}
  else if(key==='step'){tone(97,44,.29,.24,'sine');noise(720,170,.39,.48)}
  else if(key==='hit'){tone(1590,1470,.5,.09,'sine',.05);tone(2180,2290,.22,.045,'sine',.09)}
