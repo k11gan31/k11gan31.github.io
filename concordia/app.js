@@ -5,6 +5,7 @@ function home(){if(location.hash)location.hash="";nav.classList.remove('open');m
 $('#menu').onclick=()=>nav.classList.toggle('open')
 function selectChapter(i){
  current=i
+ if(window.shadowChange)shadowChange(i)
  $('#number').textContent='Глава '+pad(i+1)+' / '+pad(chapters.length)
  $('#title').textContent=chapters[i][0]
  $('#start').textContent=i===bookmark?'Продолжить':i?'Читать главу':'Читать историю'
@@ -22,26 +23,13 @@ function show(label,html,back=home){
 }
 modal.onclick=e=>{if(e.target===modal && (e.clientX<modal.offsetLeft||e.clientX>modal.offsetLeft+modal.offsetWidth||e.clientY<modal.offsetTop||e.clientY>modal.offsetTop+modal.offsetHeight))modal.close()}
 function inventory(skill){
+ if(!skill){modal.close();location.hash="armory";return}
  let from=skill?6:0
  show('Главная','<h2>'+(skill?'Навыки':'Арсенал')+'</h2>'+items.slice(from,skill?15:6).map(([name],j)=>`<button class="entry" onclick="detail(${j+from})"><img alt="" src="${j+from+2}.webp">${name}</button>`).join(''))
 }
 function detail(i){
  const [name,description]=items[i],skill=i>=6,first=skill?6:0,last=skill?14:5
- show(skill?'Навыки':'Арсенал',`<h2>${name}</h2><img class="art" src="${i+2}.webp" alt="${name}"><p>${description}</p><div class="end"><button class="outline" onclick="detail(${i===first?last:i-1})">← Назад</button><button class="primary" onclick="detail(${i===last?first:i+1})">Далее →</button></div>`,()=>inventory(+skill))
-}
-let ctx
-$('#sound').onclick=async function(){
- if(!ctx){
- ctx=new AudioContext()
- const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate),data=noise.getChannelData(0)
- for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
- const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),wave=ctx.createOscillator(),depth=ctx.createGain()
- wave.frequency.value=.14;depth.gain.value=170;wave.connect(depth).connect(filter.frequency);wave.start()
- filter.frequency.value=415;gain.gain.value=.17;src.buffer=noise;src.loop=true;src.connect(filter).connect(gain).connect(ctx.destination);src.start()
- }
- const on=this.getAttribute('aria-pressed')!=='true'
- await (on?ctx.resume():ctx.suspend())
- this.setAttribute('aria-pressed',on);this.querySelector('span').textContent=on?'Звук вкл':'Звук выкл'
+ show(skill?'Навыки':'Арсенал',`<h2>${name}</h2><img class="art" src="${i+2}.webp" alt="${name}"><p>${description}</p>${!skill?'<button class="outline" onclick="inventory(0)">В оружейную →</button>':''}<div class="end"><button class="outline" onclick="detail(${i===first?last:i-1})">← Назад</button><button class="primary" onclick="detail(${i===last?first:i+1})">Далее →</button></div>`,()=>inventory(+skill))
 }
 const reader=$('#reader'), art=[
  ['portrait','Мериил Фетт · Без шлема',51],
@@ -104,7 +92,7 @@ function route(){
  reader.style.setProperty('--size',size+'px')
  reader.innerHTML=`<div class="bar"><button class="micro" aria-label="Главная" onclick="home()">← Главная</button><button id="layout" onclick="toggleLayout()">${reader.classList.contains("wide")?"С артом":"Только текст"}</button><button onclick="list()">☰ Главы</button><button aria-label="Уменьшить шрифт" onclick="font(-1)">А−</button><button aria-label="Увеличить шрифт" onclick="font(1)">А+</button><span id="meter"></span></div>
  <div class="spread"><button class="scene" onclick="${file==='schema'?'dossier(true)':'enlarge('+n+')'}"><img src="${file}.webp" alt="" style="object-position:${x}% center;${file==='schema'?'object-fit:contain':''}"><span>${caption}<small class="micro">${file==='schema'?'Изучить схему':'Рассмотреть'} ↗</small></span></button>
- <div class="prose"><div class="micro">${n>=8?'Продолжение · ':''}Глава ${pad(n+1)} / ${chapters.length}</div><h2 tabindex="-1">${title}</h2>
+ <div class="prose">${n===3?'<button class="outline" onclick="location.hash=&quot;arena&quot;" style="margin-bottom:26px">Два взгляда на арену ↗</button>':''}<div class="micro">${n>=8?'Продолжение · ':''}Глава ${pad(n+1)} / ${chapters.length}</div><h2 tabindex="-1">${title}</h2>
  ${paragraphs.map(p=>'<p>'+p+'</p>').join('')}
  <div class="end">${n?'<button class="outline" onclick="readChapter(current-1)">← Назад</button>':'<button class="outline" onclick="list()">Все главы</button>'}${n===chapters.length-1?'<button class="primary" onclick="home()">На главную</button>':'<button class="primary" onclick="readChapter(current+1)">'+(n===7?'Продолжение':'Следующая глава')+' →</button>'}</div></div></div>`
  reading=true

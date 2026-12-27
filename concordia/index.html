@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071019"><title>Mereel Fett — Конкордский Призрак</title>
-<link rel="preload" href="concordia.webp" as="image">
+<link rel="preload" href="desk.webp" as="image">
 <style>
 @font-face{font-family:os;src:url(type.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#050d15;color:#f2f6f9;font:16px Arial,sans-serif;--ice:#88e4fa;--pad:6vw;--edge:#b4ddf239}button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:none;padding:0;text-decoration:none;transition:.2s}button:hover,a:hover,.active{color:var(--ice)}button:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:3px}button:disabled{opacity:.25;cursor:default}
@@ -26,14 +26,28 @@ dialog::backdrop{background:#020912ce;backdrop-filter:blur(9px)}dialog .row{padd
 @media(max-width:850px){nav{display:none}nav.open{display:flex;position:absolute;top:64px;left:0;right:0;height:auto;background:#06111c;z-index:5;flex-direction:column;gap:0;padding:15px}nav button{height:46px}header{height:64px}#menu{display:block;font-size:24px}#sound{margin-left:auto}.brand{font-size:18px}.brand svg{width:32px}main{height:calc(100svh - 64px)}h1{font-size:14vw}.chapter{max-width:49%}#track{width:27%}}
 @media(max-width:650px){
 main{min-height:640px}main:before{background-size:auto 77%;background-position:77% top}main:after{background:linear-gradient(0deg,#050d15 23%,transparent 58%),linear-gradient(50deg,#050d15 22%,transparent 66%)}article{margin:auto 0 0;padding:0 0 30px}h1{font-size:min(21vw,11svh);margin:.14em 0 .33em}.label{font-size:10px;letter-spacing:2px;gap:10px}.label:before{width:24px}#sound span,#track{display:none}.actions button,.primary,.outline{padding:0 12px;letter-spacing:1px;font-size:10px;height:48px;gap:9px}.actions button:first-child{flex:1}.actions{gap:10px}#inspect{top:37%;left:79%;width:34px;height:34px}footer{height:103px}.chapter{max-width:65%}.chapter strong{font-size:16px}.square{width:39px;height:39px}.micro{font-size:10px}p{font-size:17px}.entry{font-size:16px;gap:12px}}
-</style><link rel="stylesheet" href="reader.css?v=2">
-<header><a class="brand" href="./"><svg viewBox="0 0 50 56" fill="currentColor" style="stroke:none;fill:currentColor"><path id="horn" d="M4 1Q-4 24 10 30L17 46 14 25Q4 21 4 1M24 8L17 5 10 12 14 23 19 24 22 53 24 55 24 20 15 15 24 17Z"/><use href="#horn" transform="translate(50) scale(-1 1)"/></svg>CLAN FETT</a>
-<nav><button class="active" onclick="home()">Главная</button><button onclick="dossier()">Досье</button><button onclick="dossier(true)">Броня</button><button onclick="list()">Хроника</button><button onclick="inventory(0)">Арсенал</button><button onclick="inventory(1)">Навыки</button></nav>
-<button id="sound" aria-label="Звук ветра" aria-pressed="false"><svg viewBox="0 0 30 24"><path d="M2 9v6M7 5v14M12 1v22M17 7v10M22 4v16M27 10v4"/></svg><span>Звук выкл</span></button><button id="menu" aria-label="Меню">☰</button></header>
-<main><article><div class="label">Конкордский Призрак</div><h1>MEREEL<br>FETT</h1>
-<div class="actions"><button class="primary" onclick="readChapter()" ><span id="start">Читать историю</span><svg viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
-<button class="outline" onclick="dossier()"><svg viewBox="0 0 24 24"><path d="M2 5h20v15H2zM14 10h5m-5 4h5M5 17q3-6 6 0"/><circle cx="8" cy="10" r="2"/></svg>Досье</button></div></article>
-<button id="inspect" aria-label="Осмотреть броню" title="Осмотреть броню" onclick="dossier(true)">+</button>
-<footer><button class="chapter" onclick="readChapter()"><span class="micro" id="number"></span><strong id="title"></strong></button><div id="track"></div><div class="controls"><button class="square" aria-label="Предыдущая глава" onclick="selectChapter((current+chapters.length-1)%chapters.length)">←</button><button class="square" aria-label="Следующая глава" onclick="selectChapter((current+1)%chapters.length)">→</button></div></footer></main>
+</style><link rel="stylesheet" href="reader.css?v=3">
+<link rel="stylesheet" href="memory.css"><header><a class="brand" href="./">МЕРИИЛ ФЕТТ</a>
+<nav><button onclick="list()">Главы</button><button onclick="dossier()">Досье</button><button onclick="dossier(true)">Броня</button><button onclick="inventory(1)">Навыки</button><button onclick="location.hash='armory'">Оружейная</button></nav>
+<button id="sound" aria-label="Музыка" aria-pressed="false">♫ Музыка</button><button id="menu" aria-label="Меню">☰</button></header>
+<main>
+<div id="wall"></div>
+<h1>Тень<br>игрушки</h1>
+<div id="toy"><div id="ring"></div></div>
+<div class="choices"><div class="row"><button aria-label="Предыдущая глава" onclick="moveToy(-1)">←</button><button id="rotate" onclick="moveToy(1)">Поверни кораблик</button><button aria-label="Следующая глава" onclick="moveToy(1)">→</button></div>
+<button id="chapterGo" onclick="readChapter()"><span id="number"></span> · <b id="title"></b> ↗</button>
+<div hidden><div id="track"></div><span id="start"></span></div></div>
+<button id="door" onclick="location.hash='armory'">В оружейную &nbsp;→</button>
+<button id="duet" onclick="location.hash='arena'">Два взгляда &nbsp;↗</button>
+</main>
+<section hidden id="duo">
+<div class="row"><button onclick="home()">← Главная</button><button onclick="readChapter(3)">Глава 04 ↗</button></div>
+<div id="comic"><div id="left"></div><div id="right"></div><b>Мериил</b><b>Кад</b><input aria-label="Переключить воспоминание" type="range" min="0" max="100" value="50"></div>
+<div id="speech"></div></section>
+<section id="room" hidden>
+<div id="stage"></div><div id="roomtop"><button id="exit">← Главная</button><button id="skip">К стенду ↠</button><button id="fx">Звук вкл</button></div>
+<div id="labels"></div><div id="toolbox"></div><div id="flash"></div>
+</section>
+<audio id="music" src="wind.mp3" preload="none" loop></audio>
 <section id="reader" hidden></section><dialog><div class="row"><button id="back" class="micro"></button><button class="square" aria-label="Закрыть" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
-<script src="archive.js?v=2"></script><script src="app.js?v=2"></script></html>
+<script src="archive.js?v=3"></script><script src="app.js?v=3"></script><script src="memory.js"></script><script type="module" src="studio.js"></script></html>
