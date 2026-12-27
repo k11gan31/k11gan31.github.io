@@ -3,23 +3,16 @@ export const PI=Math.PI
 export function group(parent,x=0,y=0,z=0){
  const a=new T.Group();if(parent)parent.add(a);a.position.set(x,y,z);return a
 }
-function grain(wood){
- const c=document.createElement('canvas');c.width=c.height=512
- const g=c.getContext('2d')
- g.fillStyle=wood?'#ad7851':'#bbb';g.fillRect(0,0,512,512)
- for(let i=0;i<18000;i++){
-  g.strokeStyle=Math.random()<.5?'#28150630':'#fff3';g.lineWidth=Math.random()*1.4
-  const x=Math.random()*512,y=Math.random()*512
-  g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.random()*(wood?120:13),y+(Math.random()-.5)*(wood?3:14));g.stroke()
- }
- const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;return m
+const loader=new T.TextureLoader()
+export function texture(url){
+ const t=loader.load(url,()=>dispatchEvent(new Event("finishmap")))
+ t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
-const scratches=grain(false),timber=grain(true)
-function alloy(color,roughness=.32,metalness=.81,map=scratches){
- return new T.MeshStandardMaterial({color,metalness,roughness,map,bumpMap:map,bumpScale:.024})
+export const scratches=texture('patina.webp'),hide=texture('hide.webp')
+export function metal(color,r=.39,m=.68,map=scratches){
+ return new T.MeshStandardMaterial({color,metalness:m,roughness:r,map,bumpMap:map,bumpScale:.007,envMapIntensity:1.08})
 }
-export const steel=alloy(0x94a3b0),edge=alloy(0xe0e1de,.26),black=alloy(0x242c32,.51,.62),dark=alloy(0x485057),gold=alloy(0xdb9156,.27),leather=alloy(0x71402b,.62,.16),grip=alloy(0x222126,.85,.09)
-const wood=alloy(0x995020,.58,.05,timber),burnt=alloy(0x381908,.72,.1,timber)
+export const steel=metal(0x87919a),edge=metal(0xced0cd,.29),black=metal(0x202225,.5,.53),dark=metal(0x44494f),gold=metal(0xaf7040,.33),leather=metal(0xad8164,.65,.05,hide),grip=metal(0x252326,.81,.08,hide)
 export const glow=c=>new T.MeshBasicMaterial({color:c})
 export const blue=glow(0x88efff),red=glow(0xff5722),white=glow(0xffedc2)
 export function mesh(p,geo,m,x,y,z){
@@ -56,25 +49,6 @@ export function light(scene){
 }
 function screw(p,x,y,z){
  for(let k of [-1,1]){tube(p,edge,x,y,z*k,.022,.034,.034,'z',8);box(p,black,x,y,k*(z+.014),.045,.01,.005).rotation.z=.65}
-}
-function handle(p,x,y,l=1){
- const a=group(p,x,y);a.scale.setScalar(l)
- cut(a,black,0,0,0,.29,[-.24,0,.18,0,.38,-.96,.28,-1.03,-.09,-.98],.035)
- for(let k of [-1,1]){
- cut(a,grip,0,0,.168*k,.022,[-.16,-.12,.13,-.12,.28,-.88,-.04,-.85])
- for(let i=0;i<7;i++)box(a,dark,.008+i*.017,-.22-i*.082,.205*k,.24,.024,.012).rotation.z=-.12
- }
- screw(a,.11,-.82,.21)
- shell(a,steel,.12,-1,0,.52,.12,.35)
- box(a,black,-.44,-.45,0,.69,.065,.14)
- box(a,black,-.78,-.23,0,.06,.47,.14).rotation.z=-.18
- cut(a,gold,0,0,0,.065,[-.43,0,-.37,0,-.45,-.19,-.4,-.31,-.5,-.24],.012)
-}
-function muzzle(p,x,y,r=.14){
- tube(p,steel,x,y,0,.4,r,r*1.1,'x',12)
- for(let i=0;i<3;i++)tube(p,black,x-.04+i*.065,y,0,.03,r*1.09)
- tube(p,grip,x-.206,y,0,.015,r*.81)
- tube(p,red,x-.217,y,0,.009,r*.42)
 }
 // The grip rakes aft and the barrel points down the local -X axis.
 function pistol(){
@@ -125,197 +99,6 @@ function pistol(){
  for(let j=0;j<3;j++)box(p,face,1.409,.17+j*.035,0,.005,.011,.185)
  return p
 }
-function rifle(long){
- const p=group(),s=long?1.8:1.38
- handle(p,.37,-.3,1.08)
- shell(p,dark,0,0,0,2.15,.65,.5,.1)
- cut(p,black,0,0,0,.34,[.85,.26,2.64,.27,2.67,-.64,2.43,-.64,2.14,-.24,1,-.1],.055)
- shell(p,grip,2.66,-.17,0,.19,1.14,.46)
- shell(p,steel,1.76,.29,0,1.48,.14,.37)
- for(let k of [-1,1]){
- box(p,steel,1.78,.025,.23*k,1.23,.088,.05)
- shell(p,steel,.06,.01,.29*k,1.66,.42,.06)
- shell(p,black,-.16,.06,.35*k,.88,.18,.05)
- box(p,gold,-.04,.07,.392*k,.52,.045,.01)
- for(let i=0;i<5;i++)box(p,black,.44+.078*i,-.04,.345*k,.031,.25,.02).rotation.z=-.23
- }
- screw(p,.88,.19,.34);screw(p,-.69,-.12,.35)
- shell(p,black,-.7,-.59,0,.45,.72,.38).rotation.z=-.14
- shell(p,steel,-.757,-.945,0,.49,.09,.41)
- tube(p,black,-1.41,.04,0,1.4,.22)
- tube(p,steel,-2.37,.04,0,long?4.6:1.28,.115)
- for(let i=0;i<12;i++)tube(p,i%3?dark:steel,-.98-i*.095,.04,0,.065,.246)
- if(!long){
- shell(p,dark,-1.9,-.07,0,1.77,.56,.52)
- for(let i=0;i<11;i++)box(p,black,-1.18-i*.136,-.052,0,.063,.39,.57).rotation.z=.21
- shell(p,steel,-2.71,-.055,0,.13,.62,.61)
- }
- const end=long?-4.7:-3.07
- muzzle(p,end,.04,long?.175:.22)
- for(let i=0;i<20;i++)box(p,steel,-1.07+i*.104,.386,0,.07,.072,.35)
- if(long){
- for(const x of [-.63,.55]){box(p,black,x,.56,0,.22,.31,.21);tube(p,steel,x,.79,0,.115,.237)}
- tube(p,black,0,.79,0,2.5,.18)
- tube(p,dark,-1.05,.79,0,.53,.19,.346)
- tube(p,steel,-1.39,.79,0,.22,.36)
- tube(p,grip,-1.51,.79,0,.04,.306)
- tube(p,blue,-1.535,.79,0,.014,.213)
- tube(p,steel,1.15,.79,0,.32,.242)
- tube(p,black,.05,1,0,.24,.169,.169,'y')
- tube(p,gold,.05,1.07,0,.032,.178,.178,'y')
- tube(p,dark,-3.75,.04,0,.24,.16)
- }else{
- for(let x of [.6,-2.5])shell(p,black,x,.5,0,.15,.29,.2)
- box(p,blue,.6,.59,0,.16,.043,.215)
- }
- return p
-}
-function bracer(){
- const p=group()
- const skin=new T.CylinderGeometry(.68,.49,2.38,24,1,true)
- const m=steel.clone();m.side=T.DoubleSide
- mesh(p,skin,m,0,0,0).rotation.z=-PI/2
- for(let i of [0,.34,1.78,2.37]){
- let r=.5+i*.08
- mesh(p,new T.TorusGeometry(r,.052,8,40),i===.34?gold:black,i-1.19,0,0).rotation.y=PI/2}
- shell(p,dark,-.01,.573,0,2.27,.29,.67)
- for(let k of [-1,1]){
- tube(p,black,-.23,.76,k*.205,2.09,.133)
- tube(p,steel,-.78,.76,k*.205,1.16,.143)
- tube(p,grip,-1.37,.76,k*.205,.03,.107)
- for(let i=0;i<4;i++)tube(p,gold,-.5+.135*i,.76,.205*k,.03,.15)
- shell(p,dark,.27,.04,k*.562,1.38,.41,.14)
- for(let i=0;i<4;i++)box(p,i?edge:red,.55-.17*i,.09,k*.66,.09,.149,.032)
- }
- return p
-}
-function blade(long){
- const p=group(),a=long?4.55:2.1
- cut(p,edge,0,0,0,.064,[-a,.045,-a+.7,.19,-.2,.19,.1,.134,0,-.193,-a+.78,-.153],.014)
- for(let k of [-1,1]){
- cut(p,long?dark:steel,0,0,k*.047,.016,[-a+.19,.05,-a+.79,.15,-.07,.15,-.07,-.07,-a+.86,-.08],.006)
- if(long)cut(p,blue,0,0,k*.069,.01,[-a+.41,.052,-2.3,.071,-1.96,-.018,-.23,-.018,-.23,.02,-1.95,.02,-2.3,.11],.003)
- }
- shell(p,black,0,0,0,.155,.62,.27)
- tube(p,leather,.69,0,0,1.3,.133)
- for(let i=0;i<12;i++)tube(p,i%4?grip:gold,.105+i*.107,0,0,.043,.15)
- tube(p,steel,1.36,0,0,.16,.183,.15,'x',10)
- return p
-}
-export function build(i){
- const p=[pistol,bracer,()=>rifle(false),()=>blade(true),()=>blade(false),()=>rifle(true)][i]()
- finishing(p,i)
- const bounds=new T.Box3().setFromObject(p),g=group()
- p.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-1);g.add(p)
- g.userData.width=bounds.max.x-bounds.min.x
- g.userData.origin=p.position.toArray()
- const bore=[[-1.90,.076,0],[-1.39,.76,.205],[-3.30,.04,0],null,null,[-4.93,.04,0]][i]
- if(bore)g.userData.muzzle=p.position.clone().add(new T.Vector3(...bore)).toArray()
- return g
-}
-function pad(p,m,x,y,z,a,b,c){
- const o=mesh(p,new T.SphereGeometry(1,14,10),m,x,y,z)
- o.scale.set(a,b,c);return o
-}
-export function glove(side){
- const rig=group(),hand=group(rig),p=group(hand),digits=[]
- hand.scale.x=side
- // Back of the glove faces the visor, thumb is medial.
- pad(p,grip,0,0,0,.462,.531,.197)
- shell(p,grip,0,-.012,0,.727,.73,.26,.1)
- cut(p,black,0,0,.128,.106,[-.34,.204,-.27,.33,.295,.307,.367,.15,.25,-.265,-.24,-.295,-.369,-.02],.035)
- cut(p,dark,0,0,.20,.036,[-.298,.18,-.237,.267,.244,.239,.316,.122,.219,-.185,.042,-.25,-.215,-.216],.019)
- for(let i=0;i<3;i++)box(p,i===1?gold:steel,0,.084-i*.083,.24,.242-i*.04,.027,.013).rotation.z=-.105
- for(let j=0;j<4;j++)pad(p,dark,-.283+j*.19,.334-.013*j,.138,.084,.127,.076)
- const sleeve=group(p,0,-.474,0)
- tube(sleeve,grip,0,-1.22,0,2.57,.318,.46,'y',18)
- tube(sleeve,grip,0,-3.22,0,2.75,.45,.62,'y',18)
- for(let j=0;j<9;j++)tube(sleeve,black,0,-2.09-.115*j,0,.051,.48+.01*j,.49+.01*j,'y',18)
- for(let i=0;i<5;i++)tube(sleeve,black,0,-.02-.077*i,0,.04,.331+i*.005,.329+i*.005,'y')
- tube(sleeve,dark,0,-1.13,0,1.66,.354,.49,'y',12)
- for(let y of [-.31,-.4,-1.73,-1.94])tube(sleeve,y===-.4?gold:steel,0,y,0,.049,.36+(-y-.3)*.085,.36+(-y-.3)*.085,'y',12)
- shell(sleeve,black,0,-.865,.333,.55,1.02,.145,.094)
- shell(sleeve,steel,0,-.81,.416,.45,.814,.048,.05)
- shell(sleeve,grip,0,-.85,.452,.373,.658,.032,.034)
- for(let j=0;j<6;j++)box(sleeve,j<2?blue:j===4?red:dark,0,-.61-.095*j,.484,.27,.047,.014)
- for(let k of [-1,1]){
- tube(sleeve,black,k*.27,-1.17,.262,1.31,.075,.11,'y',12)
- tube(sleeve,edge,k*.27,-.58,.262,.17,.077,.073,'y',12)
- }
- batch(p)
- for(let j=0;j<5;j++){
- const thumb=j===4,r=thumb?.116:j===3?.082:.093
- const a=group(hand,thumb?-.327:(j-1.5)*.20,thumb?-.12:[.35,.392,.366,.285][j],thumb?-.062:0)
- a.rotation.order='ZYX'
- const len=[.687,.764,.709,.576,.595][j]
- let seg=a
- const joints=[]
- for(let k=0;k<3;k++){
- const h=len*[.44,.31,.25][k]
- joints.push(seg)
- pad(seg,grip,0,h*.48,0,r*.99,h*.61,r*.95)
- pad(seg,black,0,0,0,r,r*.85,r)
- shell(seg,k===0?dark:black,0,h*.46,r*.65,r*1.42,h*.65,r*.58,.02)
- if(k<2)box(seg,steel,0,h*.35,r*.98,r*1.22,.014,.01)
- batch(seg)
- if(k<2)seg=group(seg,0,h,0)
- }
- digits.push(joints)
- }
- rig.userData.curl=(bend,point=0)=>{
- digits.forEach(([a,b,c],j)=>{
- const x=Math.max(0,Math.min(1,bend+(j-2)*.063))
- if(j===4){
- a.rotation.set(-.35-x*.36,.64,1.03-x*.33,'ZYX')
- b.rotation.x=-x*.89;c.rotation.x=-x*.83
- }else{
- a.rotation.z=(1.18-j)*(.112-.08*x)
- const k=j===0?x*(1-point):x
- a.rotation.x=-.1-k*1.10;b.rotation.x=-.07-k*1.29;c.rotation.x=-.06-k*.84
- }
- })
- }
- return rig
-}
-// Closed hands are placed in the local coordinates of each grip. Side
-// mirrors the thumb and wrist, never the barrel or the firing direction.
-export function firingHand(side,style){
- const p=group(),h=group(p)
- h.scale.z=-side
- const support=style==='support'
- const shift=support?-.075:0
- pad(h,grip,.1,-.035,.15,.403,.419,.212)
- shell(h,black,.124,-.041,.326,.48,.5,.09,.08)
- shell(h,dark,.13,-.014,.375,.384,.36,.047,.06)
- for(let i=0;i<3;i++)box(h,i?steel:gold,.117,.065-i*.066,.414,.19,.028,.02)
- for(let j=0;j<4;j++){
- const finger=group(h,-.235-.03*j+Math.max(0,j-1)*.062, .219-.176*j+shift,0)
- finger.rotation.z=-.08
- pad(finger,grip,.014,0,.17,.153,.107,.132)
- pad(finger,black,-.066,0,-.01,.123,.098,.21)
- pad(finger,grip,.097,0,-.172,.204,.095,.114)
- shell(finger,dark,.003,.012,.279,.163,.112,.054,.032)
- }
- pad(h,grip,.073,.189,-.236,.354,.133,.11).rotation.z=-.19
- pad(h,black,-.184,.25,-.232,.183,.112,.102)
- if(style!=='support'){
-  pad(h,grip,.289,.002,0,.224,.362,.314).rotation.z=.22
-  pad(h,black,.272,-.135,0,.24,.18,.316)
-  pad(h,grip,.179,.178,-.23,.26,.144,.105).rotation.z=-.42
-  pad(h,black,-.256,.23,.164,.226,.09,.113).rotation.z=-.22
-  pad(h,grip,-.428,.273,.049,.095,.08,.177)
-  for(let q=0;q<3;q++)pad(h,black,.304-.026*q,.095+q*.065,-.038,.151,.045,.236).rotation.z=.12
- }
- const arm=group(h,.225,-.13,.065)
- arm.rotation.z=-.7;arm.rotation.y=support?-.68:-.22
- tube(arm,grip,.738,0,0,1.26,.49,.29)
- for(let j=0;j<4;j++)tube(arm,black,.19+.081*j,0,0,.059,.33+.012*j)
- tube(arm,dark,1.51,0,0,2.17,.554,.373,'x',12)
- tube(arm,gold,.501,0,0,.036,.39,.39,'x',12)
- shell(arm,black,.96,.248,.207,.857,.197,.26,.057)
- for(let j=0;j<4;j++)box(arm,j<2?blue:steel,.701+.082*j,.356,.217,.044,.024,.154)
- return batch(p)
-}
 // Batch rigid parts by material, keeping moving joints separate.
 export function batch(root){
  root.updateWorldMatrix(true,true)
@@ -351,90 +134,301 @@ export function batch(root){
  }
  return root
 }
-function finishing(p,i){
- const azure=glow(0x68ddf5),amber=glow(0xffb850)
- // Raised shell seams, worn witness marks and recessed bolt heads.
- function rail(x,y,z,w,h,m){for(let k of [-1,1])box(p,m,x,y,z*k,w,h,.013)}
- function rivets(x,y,z,count,d){for(let j=0;j<count;j++)screw(p,x+j*d,y,z)}
- function band(x,y,r,w,m=edge){tube(p,m,x,y,0,w,r,r,'x',32)}
- if(i===1){
+// A swept cross-section with UVs proportional to distance along the path.
+export function sweep(p,m,points,radii,segments=12,flatten=1,ridges=0){
+ const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
+ const n=Math.max(points.length*3,Math.floor(ridges*3)), frame=path.computeFrenetFrames(n,false)
+ const pos=[],uv=[],id=[]
+ for(let i=0;i<=n;i++){
+  const t=i/n,a=path.getPointAt(t),j=Math.min(radii.length-2,Math.floor(t*(radii.length-1)))
+  const r=T.MathUtils.lerp(radii[j],radii[j+1],t*(radii.length-1)-j)*(1+.055*Math.cos(t*ridges*PI*2))
+  for(let k=0;k<=segments;k++){
+   const angle=PI*2*k/segments
+   const v=a.clone().addScaledVector(frame.normals[i],r*Math.cos(angle)).addScaledVector(frame.binormals[i],r*flatten*Math.sin(angle))
+   pos.push(...v.toArray());uv.push(k/segments,t)
+   const l=pos.length/3-1
+   if(i&&k)id.push(l-segments-2,l-segments-1,l,l-segments-2,l,l-1)
+  }
+ }
+ return surface(p,m,pos,uv,id)
+}
+export function surface(p,m,pos,uv,id){
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals()
+ return mesh(p,g,m,0,0,0)
+}
+const silver=metal(0xbcc2ca,.37,.74)
+const nickel=metal(0x77726b,.42,.67)
+const obsidian=metal(0x121318,.58,.36)
+const glass=new T.MeshPhysicalMaterial({color:0x14222f,metalness:.57,roughness:.09,clearcoat:1})
+const shine=new T.MeshStandardMaterial({color:0xe0f1ff,roughness:.22,metalness:.66,emissive:0x7e9ab1,envMapIntensity:2.31})
+function band(p,x,y,r,w,m,b=r,z=0){return tube(p,m,x,y,z,w,r,b,'x',40)}
+function slot(p,x,y,z,w,h,mat=black,angle=0){
+ for(let k of [-1,1])shell(p,mat,x,y,z*k,w,h,.008,.019).rotation.z=angle
+}
+function bracer(){
+ const p=group()
+ const liner=obsidian.clone();liner.side=T.BackSide
+ for(let s of [0,1]){
+  const r=s?.035:0
+  mesh(p,new T.CylinderGeometry(.622-r,.455-r,2.5,64,1,true),s?liner:silver,0,0,0).rotation.z=-PI/2
+ }
+ for(let x of [-1.25,1.25]){
+  const r=x<0?.455:.622
+  for(const [width,d,m] of [[.027,0,steel],[.014,.02,edge]])mesh(p,new T.TorusGeometry(r-d,width,10,60),m,x,0,0).rotation.y=PI/2
+ }
+ for(let side of [-1,1]){
+  box(p,black,0,-.03,side*.538,2.51,.022,.018).rotation.y=-side*.066
+  for(let j=0;j<4;j++)tube(p,nickel,-.92+j*.61,-.052,side*(.48+j*.041),.484,.034)
+  const rail=group(p,0,.353,.369*side)
+  rail.rotation.x=side*.72
+  cut(rail,steel,0,0,0,.268,[-1.03,-.104,-1,.13,-.74,.193,.807,.226,1.21,.17,1.21,-.045],.02)
+  box(rail,dark,.09,.197,0,1.44,.011,.17)
+  for(let j=0;j<3;j++)tube(rail,edge,-.6+j*.21,.209,0,.014,.033,.033,'y')
+ }
+ cut(p,steel,0,0,0,.577,[-1.03,.39,-1.06,.5,-.82,.626,.46,.679,.62,.75,1.18,.747,1.25,.55,1.23,.39],.031)
+ shell(p,black,-.905,.592,0,.318,.074,.378)
+ for(let j=0;j<3;j++)box(p,j===2?red:gold,-.92+j*.073,.638,0,.046,.019,.295)
+ // Two distinct dorsal assemblies, ribbed launcher with a perforated cap.
+ for(let [x,len,r,b,m] of [[.956,.46,.144,.177,dark],[.58,.35,.18,.178,nickel],[.152,.507,.18,.18,black],[-.27,.306,.187,.183,steel],[-.52,.24,.079,.181,gold],[-.735,.2,.033,.069,steel],[-.842,.05,.005,.04,shine]])band(p,x,.799,r,len,m,b)
+ for(let j=0;j<24;j++){
+  const a=j*2*PI/24,g=group(p);g.rotation.x=a;g.position.y=.799
+  box(g,steel,.11,.18,0,.617,.014,.019)
+  if(j%2===0){
+   tube(g,obsidian,-.485,.149,0,.032,.019,.019,'y').rotation.z=.43
+   tube(g,obsidian,-.562,.108,0,.024,.012,.012,'y').rotation.z=.43
+  }
+ }
+ for(let x of [-.38,-.325,.413,.71,.737,.793,1.136])band(p,x,.799,.194,.018,x===.71?black:edge)
+ const a=group(p,.068,.412,.44)
+ a.rotation.x=.68
+ for(const [x,w,r,b,m] of [[.01,2.29,.107,.106,black],[.574,1.26,.135,.135,steel],[-.997,.366,.145,.108,dark],[-1.237,.18,.04,.143,silver],[-1.34,.09,.006,.046,edge]])band(a,x,.159,r,w,m,b)
+ for(let i=0;i<12;i++)band(a,-.78+.058*i,.159,.124,.025,edge)
+ for(let i=0;i<5;i++)band(a,.34+.118*i,.159,.145,.025,nickel)
+ const b=group(p,0,.35,-.414);b.rotation.x=-.72
+ band(b,0,.218,.113,2.36,black)
+ for(let i=0;i<18;i++)band(b,-.84+i*.065,.218,.124,.034,steel)
+ shell(b,steel,-1.05,.2,0,.35,.32,.37)
+ for(let j=0;j<6;j++)box(b,obsidian,-1.236,.209,-.125+.05*j,.012,.207,.021)
+ return p
+}
+function chassis(p,x,y,s){
+ const h=group(p,x,y);h.scale.setScalar(s)
+ cut(h,black,0,0,0,.23,[-.21,.05,.135,.077,.133,-.294,.279,-.878,.313,-.948,-.114,-.94,-.243,-.27],.03)
  for(let k of [-1,1]){
- const unit=group(p,-.08,.32,.49*k)
- unit.rotation.x=k*.69
- shell(unit,black,0,0,0,1.9,.29,.236)
- shell(unit,steel,.31,.161,0,.92,.069,.21)
- for(let j=0;j<8;j++)box(unit,dark,.015+j*.09,.21,0,.037,.025,.225)
- for(let j=0;j<3;j++)box(unit,j===2?amber:red,-.3-j*.185,.16,0,.12,.042,.145)
- tube(unit,edge,-.92,.12,0,.43,.096)
- tube(unit,black,-1.15,.12,0,.04,.075)
+  cut(h,grip,0,0,.134*k,.033,[-.162,-.154,.086,-.154,.181,-.81,-.078,-.81],.013)
+  for(let j=0;j<18;j++)box(h,dark,-.03+j*.0064,-.24-j*.032,k*.168,.201,.01,.005)
  }
- for(let j=0;j<13;j++){
- const g=group(p);g.rotation.x=j*PI*2/13
- box(g,grip,0,.508,0,2.26,.046,.18).rotation.z=.075
+ slot(h,.07,-.94,.117,.468,.065,dark)
+ screw(h,.006,-.345,.16)
+ sweep(h,black,[[-.13,-.39,0],[-.536,-.395,0],[-.678,-.311,0],[-.76,.04,0]],[.041,.039,.04,.045],16,1.7)
+ sweep(h,nickel,[[-.29,.05,0],[-.336,-.094,0],[-.356,-.213,0],[-.401,-.248,0]],[.04,.034,.027,.012])
+}
+function westar(){
+ const p=group()
+ chassis(p,.69,-.24,1.03)
+ // Skeleton stock on twin rails, narrow receiver and chamfered barrel shroud.
+ for(const y of [.216,-.161]){
+  band(p,1.85,y,.049,1.75,dark)
+  for(const x of [1.23,1.33,2.24,2.32])band(p,x,y,.073,.064,black)
  }
- for(let x of [-1.16,1.15])mesh(p,new T.TorusGeometry(x<0?.455:.642,.026,6,40),leather,x,0,0).rotation.y=PI/2
- rivets(-.32,-.07,.66,6,.21)
- }
- if(i===2||i===5){
- rail(1.68,.127,.214,1.29,.033,gold)
- rail(.04,-.212,.359,1.27,.022,black)
- rail(.13,-.204,.374,.8,.014,edge)
+ cut(p,dark,0,0,0,.327,[2.307,.224,2.416,.361,2.688,.361,2.729,-.646,2.51,-.66,2.42,-.323,2.311,-.228],.022)
  for(let k of [-1,1]){
- cut(p,dark,0,0,k*.225,.021,[1.16,-.062,2.37,-.073,2.58,-.52,2.4,-.52,2.1,-.19,1.37,-.15],.015)
- for(let j=0;j<7;j++)box(p,grip,2.69,-.53+j*.13,k*.241,.15,.045,.038)
- for(let j=0;j<6;j++)box(p,dark,-.76+j*.014,-.83+j*.083,k*.218,.34,.029,.018).rotation.z=-.105
- for(let j=0;j<4;j++)box(p,j<3?azure:black,-.33+j*.104,.07,k*.409,.059,.04,.022)
+  cut(p,steel,0,0,.164*k,.012,[2.35,.196,2.439,.292,2.633,.292,2.65,-.545,2.544,-.55,2.491,-.259,2.35,-.19],.017)
  }
- shell(p,black,1.83,.407,0,1.06,.079,.375)
- rivets(1.3,.046,.261,4,.36)
- rivets(-.44,.26,.29,3,.19)
- if(i===5){
- for(let j=0;j<10;j++)band(-1.445+j*.043,.79,.362-j*.014,.017,j===0?gold:black)
- for(let j=0;j<8;j++)band(.916+j*.046,.79,.253,.022,grip)
+ for(let j=0;j<15;j++)box(p,grip,2.747,-.59+j*.064,0,.038,.034,.312)
+ for(let x of [2.41,2.565])screw(p,x,.186,.201)
+ cut(p,dark,0,0,0,.41,[-.893,.222,.509,.237,.56,.372,1.198,.372,1.308,.262,1.308,-.18,.961,-.18,.838,-.287,-.805,-.303],.027)
  for(let k of [-1,1]){
- tube(p,steel,.056,.8,k*.21,.184,.143,.143,'z',18)
- tube(p,black,.056,.8,k*.314,.041,.132,.132,'z',30)
- tube(p,gold,.056,.8,k*.34,.012,.088,.088,'z',32)
+  cut(p,steel,0,0,.215*k,.031,[.596,.305,1.137,.308,1.21,.233,1.21,-.073,.97,-.073,.86,-.19,.575,-.192,.495,-.105],.014)
+  tube(p,black,.735,-.052,k*.262,.04,.06,.06,'z')
+  tube(p,nickel,.735,-.052,k*.289,.025,.038,.038,'z')
  }
- const glass=new T.MeshPhysicalMaterial({color:0x104152,metalness:.46,roughness:.12,clearcoat:1})
- band(-1.543,.79,.294,.01,glass)
- band(1.321,.79,.204,.02,glass)
- band(-1.55,.79,.07,.02,azure)
- for(let j=0;j<11;j++)band(-3.35+j*.087,.04,.132,.045,dark)
- for(let j=0;j<3;j++)band(-4.5+j*.05,.04,.145,.024,gold)
- shell(p,dark,-2.11,-.22,0,.54,.132,.36)
- rail(-2.183,-.226,.214,.22,.04,gold)
+ slot(p,.884,.19,.254,.47,.064,black)
+ slot(p,.88,.195,.269,.387,.019,edge)
+ slot(p,-.132,-.088,.218,1.234,.122,black)
+ slot(p,-.102,-.061,.233,1.135,.026,steel)
+ slot(p,-.06,.071,.218,1.218,.025,obsidian)
+ for(const x of [-.755,.405,1.126])screw(p,x,-.201,.239)
+ cut(p,steel,0,0,0,.46,[-2.996,.247,-1.1,.247,-.77,.21,-.69,-.28,-1.446,-.271,-2.739,-.211,-2.763,-.156,-2.985,-.15],.018)
+ for(let k of [-1,1]){
+  cut(p,dark,0,0,.24*k,.011,[-2.967,.017,-1.91,.016,-1.651,-.25,-2.673,-.188,-2.701,-.125,-2.967,-.123],.008)
+  cut(p,nickel,0,0,.247*k,.009,[-1.947,.193,-1.083,.194,-.966,.055,-1.98,.057],.006)
+  shell(p,dark,-2.26,-.016,k*.255,.218,.318,.036)
+  for(let j=0;j<5;j++){
+   const x=-2.855+j*.094
+   box(p,obsidian,x,.176,k*.253,.045,.224,.028).rotation.z=-.436
+   box(p,edge,x-.024,.176,k*.261,.009,.22,.006).rotation.z=-.436
+  }
+ }
+ slot(p,-1.77,.026,.252,1.83,.017,black)
+ slot(p,-1.132,.003,.26,.017,.476,dark)
+ screw(p,-2.591,-.121,.26)
+ band(p,-2.985,.045,.126,.225,steel);band(p,-3.107,.045,.102,.024,obsidian)
+ band(p,-3.132,.045,.054,.028,dark)
+ shell(p,black,-2.78,.34,0,.16,.18,.122)
+ shell(p,dark,-.047,.3,0,1.304,.112,.345)
+ shell(p,silver,.102,.42,0,.884,.154,.36)
+ slot(p,.127,.419,.185,.529,.054,black)
+ for(let x of [-.398,.342,.92]){
+  shell(p,black,x,.498,0,.272,.114,.247)
+  for(let s of [-1,1])tube(p,steel,x,.51,s*.114,.069,.044,.044,'z')
+ }
+ for(let j=0;j<8;j++)box(p,grip,-.2+j*.061,.533,0,.038,.04,.221)
+ screw(p,.47,.401,.195);screw(p,-.227,.401,.195)
+ return p
+}
+function marksman(){
+ const p=group()
+ chassis(p,.61,-.234,.708)
+ cut(p,dark,0,0,0,.305,[-2.046,.206,1.09,.206,1.174,-.117,.819,-.184,.7,-.23,-.574,-.23,-.786,-.16,-2.046,-.137],.017)
+ cut(p,black,0,0,0,.234,[.24,-.164,.112,-.342,-.503,-.281,-.664,-.18],.015)
+ // Recurved shoulder brace and stepped butt pad.
+ cut(p,black,0,0,0,.228,[.947,.173,2.534,.214,2.597,-.615,2.346,-.61,2.279,-.373,2.136,-.247,1.759,-.156,1.203,-.128],.027)
+ for(let k of [-1,1]){
+  cut(p,nickel,0,0,k*.126,.011,[1.328,.017,2.414,.028,2.442,-.484,2.356,-.46,2.304,-.323,2.153,-.192,1.783,-.099,1.328,-.074],.012)
+  cut(p,dark,0,0,k*.15,.008,[1.72,-.003,2.349,.004,2.348,-.186,2.26,-.206,2.1,-.129],.006)
+ }
+ shell(p,steel,1.83,.157,0,1.461,.108,.267)
+ shell(p,grip,2.585,-.195,0,.121,.87,.297)
+ for(let i=0;i<12;i++)box(p,black,2.659,-.581+i*.067,0,.037,.032,.286)
+ for(let x of [1.18,1.41,2.34])screw(p,x,.11,.165)
+ // NT long vented handguard and fine exposed barrel with a slotted nose.
+ slot(p,-1.333,.032,.163,1.356,.279,nickel)
+ for(let s of [-1,1])for(let i=0;i<9;i++){
+  const x=-1.891+i*.135
+  tube(p,edge,x,.04,.174*s,.015,.057,.057,'z',24)
+  tube(p,obsidian,x,.04,.184*s,.012,.05,.05,'z',24)
+  tube(p,black,x,.032,.191*s,.005,.035,.037,'z',24)
+ }
+ for(let j=0;j<14;j++)box(p,steel,-1.96+j*.085,-.183,0,.047,.056,.187)
+ band(p,-3.19,.04,.064,2.49,steel)
+ for(let [x,r,w,m] of [[-2.06,.134,.143,dark],[-2.159,.098,.092,black],[-4.15,.092,.064,dark],[-4.236,.126,.123,steel],[-4.511,.098,.431,dark],[-4.789,.058,.199,nickel],[-4.893,.048,.014,black]])band(p,x,.04,r,w,m)
+ shell(p,nickel,-4.281,.045,0,.233,.235,.229)
+ for(let i=0;i<12;i++){
+  const g=group(p,0,.04);g.rotation.x=2*PI*i/12
+  box(g,black,-4.57,.094,0,.23,.014,.027)
+ }
+ cut(p,dark,0,0,0,.127,[-2.182,.113,-2.09,.327,-2.056,.337,-1.947,.152],.008)
+ mesh(p,new T.TorusGeometry(.069,.013,8,32),steel,-2.078,.338,0).rotation.y=PI/2
+ band(p,-.503,.235,.078,2.551,black)
+ for(let i=0;i<18;i++)band(p,-1.703+i*.053,.235,.109,.027,steel)
+ for(let i=0;i<8;i++)band(p,1.196+i*.081,.232,.082,.075,dark)
+ band(p,1.496,.229,.063,.82,steel)
+ slot(p,.041,.029,.156,1.21,.131,black)
+ slot(p,.1,.048,.17,.872,.034,nickel)
+ for(let x of [-.484,.444,.852])screw(p,x,-.089,.167)
+ shell(p,dark,.646,.276,0,.989,.107,.241)
+ for(let x of [.259,.918]){
+  shell(p,black,x,.391,0,.137,.243,.221);band(p,x,.544,.158,.099,steel)
+  screw(p,x,.36,.131)
+ }
+ band(p,.516,.544,.116,1.518,black)
+ band(p,-.171,.544,.216,.381,dark,.112)
+ band(p,-.392,.544,.232,.241,steel,.214)
+ band(p,-.523,.544,.234,.038,black)
+ band(p,-.544,.544,.193,.009,glass)
+ band(p,1.251,.544,.15,.326,steel,.164);band(p,1.42,.544,.169,.068,black)
+ band(p,1.458,.544,.124,.014,glass)
+ for(let j=0;j<8;j++){
+  band(p,1.107+.031*j,.544,.166,.013,black)
+  band(p,-.481+.021*j,.544,.239-j*.002,.01,dark)
+ }
+ for(let k of [-1,1]){
+  tube(p,steel,.644,.544,k*.136,.144,.091,.091,'z')
+  tube(p,black,.644,.544,k*.216,.026,.093,.093,'z')
+  tube(p,nickel,.644,.544,k*.238,.021,.059,.059,'z')
+ }
+ tube(p,dark,.644,.69,0,.16,.106,.104,'y')
+ for(let j=0;j<4;j++)tube(p,steel,.644,.667+.026*j,0,.01,.11,.11,'y')
+ return p
+}
+// Blade stations go from tang to point. The final vertex of each bevel
+// lies on the centre plane, giving a real edge even in silhouette.
+function blade(long){
+ const p=group(), L=long?5.26:2.59
+ const steelCore=metal(long?0x465968:0xabb1b7,.29,.77)
+ const blueWire=glow(0xd4f8ff)
+ function section(u){
+  if(long){
+   const curve=Math.pow(Math.max(0,(u-.81)/.19),2.65)
+   return [.16+.071*u**3,-.171+.071*u**3+.331*curve,.042*(1-u**11)]
+  }
+  const tip=Math.max(0,(u-.71)/.29)
+  return [.17-.176*tip,-.178+.172*tip,.043*(1-u**5)]
+ }
+ const fractions=long?[0,.078,.72,.917,1]:[0,.26,.61,.942,1]
+ for(let k of [-1,1]){
+  for(let j=0;j<4;j++){
+   const pos=[],uv=[],indices=[]
+   for(let n=0;n<=66;n++){
+    const t=n/66,[top,bot,w]=section(t)
+    for(let s of [j,j+1]){
+     const y=T.MathUtils.lerp(top,bot,fractions[s]),z=k*w*[long?.73:0,1,1,.15,0][s]
+     pos.push(-t*L,y,z);uv.push(t*2,fractions[s]*.17)
+    }
+    const a=2*n
+    if(n)indices.push(a-2,a,a+1,a-2,a+1,a-1)
+   }
+   if(k<0)indices.reverse()
+   surface(p,[silver,steelCore,edge,shine][j],pos,uv,indices)
+  }
+  if(long){
+   const traces=[[[.025,.117],[.28,.117],[.317,.043],[.438,.043],[.468,.107],[.826,.129],[.928,.18]],
+     [[.034,.065],[.216,.065],[.277,-.028],[.422,-.028],[.453,.024],[.777,.032],[.891,.101]],
+     [[.049,-.039],[.217,-.039],[.245,-.081]]]
+   for(const line of traces){
+    for(let w=1;w<line.length;w++){
+     const [a,b]=line[w-1],[c,d]=line[w]
+     const x=L*(c-a),y=d-b
+     box(p,blueWire,-L*(a+c)*.5,(b+d)*.5,k*.044,Math.hypot(x,y),.011,.004).rotation.z=-Math.atan2(y,x)
+    }
+   }
+   for(let j=0;j<5;j++)tube(p,blueWire,-.18-j*.062,-.004,k*.044,.004,.012,.012,'z')
+  }else{
+   cut(p,obsidian,0,0,k*.044,.002,[-.112,-.015,-.136,.017,-1.78,.017,-1.99,-.022],.001)
+   cut(p,steel,0,0,k*.048,.009,[-.094,-.002,-.197,.082,-1.306,.077,-1.64,.018],.003)
+   cut(p,nickel,0,0,k*.058,.031,[-.441,.07,-.876,.23,-1.066,.195,-1.23,.022,-.953,.121,-.78,-.037],.007)
+   tube(p,steel,-.796,.043,k*.083,.043,.068,.068,'z')
+   tube(p,dark,-.796,.043,k*.107,.009,.041,.041,'z')
+  }
+ }
+ if(long){
+  const spine=[]
+  for(let j=0;j<=26;j++)spine.push([-L*j/26,section(j/26)[0],0])
+  sweep(p,edge,spine,[.031,.03,.03,.028,.026,.025,0],9)
+  band(p,-.009,0,.18,.094,dark);band(p,.041,0,.215,.043,nickel)
+  band(p,.114,0,.181,.122,black,.105)
+  const l=band(p,.811,0,.117,1.311,leather,.101);l.scale.z=.735
+  for(let j=0;j<16;j++){
+   const a=mesh(p,new T.TorusGeometry(.112-j*.00087,.009,8,24),j%4?grip:gold,.19+j*.081,0,0)
+   a.rotation.y=PI/2;a.rotation.x=.45
+  }
+  for(let z of [-1,1])cut(p,edge,0,0,z*.087,.012,[.161,.085,.338,.102,.418,.004,1.19,-.018,1.423,.038,1.449,.014,1.202,-.054,.388,-.029],.002)
+  band(p,1.482,0,.112,.115,steel,.084);band(p,1.548,0,.082,.032,nickel)
  }else{
- rail(-1.924,.11,.303,1.42,.035,steel)
- rivets(-2.51,-.182,.304,5,.276)
- rail(-1.99,-.294,.275,1.43,.054,black)
- shell(p,black,.2,.54,0,.66,.12,.37)
- for(let k of [-1,1])box(p,dark,.24,.72,k*.142,.25,.29,.058)
- shell(p,steel,.24,.891,0,.285,.062,.36)
- box(p,red,.24,.709,0,.05,.043,.048)
+  cut(p,steel,0,0,0,.122,[-.1,.136,.08,.163,1.22,.159,1.271,.111,1.226,-.181,-.046,-.182],.014)
+  for(let k of [-1,1]){
+   cut(p,leather,0,0,k*.085,.052,[.088,.138,1.175,.132,1.202,.092,1.176,-.071,.095,-.085],.024)
+   for(let x of [-.023,1.167]){
+    tube(p,dark,x,-.136,k*.069,.062,.075,.075,'z')
+    tube(p,edge,x,-.136,k*.107,.012,.051,.051,'z')
+    tube(p,black,x,-.136,k*.117,.009,.024,.024,'z',6)
+   }
+  }
+  shell(p,dark,.021,.025,0,.044,.298,.168,.013)
+  for(let j=0;j<3;j++)box(p,steel,-.095,.095-j*.051,0,.075,.022,.158)
  }
- }
- if(i===3||i===4){
- const n=i===3?14:9,L=i===3?4.55:2.1
- for(let k of [-1,1]){
- cut(p,i===3?edge:dark,0,0,k*.069,.009,[-L+.34,.049,-L+.79,.137,-.19,.137,-.19,.105,-L+.82,.098],.003)
- for(let j=0;j<n;j++)box(p,gold,-.28-j*.071,.05,k*.084,.022,.066,.005).rotation.z=-.56
- cut(p,black,0,0,.089*k,.016,[-.06,-.15,-.51,-.15,-.32,-.091,-.08,-.061],.007)
- }
- for(let j=0;j<11;j++){
- const g=group(p,.135+j*.11,0,0)
- mesh(g,new T.TorusGeometry(.15,.018,5,21),i===3?leather:dark,0,0,0).rotation.y=1.21
- }
- rivets(-.238,-.109,.116,1,0)
- band(1.299,0,.161,.036,gold)
- if(i===3){
- for(let k of [-1,1]){
- shell(p,steel,-.09,.289*k,0,.33,.066,.255)
- box(p,blue,-.13,.29*k,0,.139,.031,.3)
- }
- }else{
- mesh(p,new T.TorusGeometry(.097,.027,8,32),steel,1.527,0,0)
- for(let j=0;j<6;j++)box(p,black,-.4-j*.075,.181,0,.044,.048,.11)
- }
- }
+ return p
+}
+export function build(i){
+ const p=[pistol,bracer,westar,()=>blade(true),()=>blade(false),marksman][i]()
+ const bounds=new T.Box3().setFromObject(p),g=group()
+ p.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-1);g.add(p)
+ g.userData.width=bounds.max.x-bounds.min.x
+ g.userData.origin=p.position.toArray()
+ const bore=[[-1.90,.076,0],[-1.32,.536,.54],[-3.142,.045,0],null,null,[-4.90,.04,0]][i]
+ if(bore)g.userData.muzzle=p.position.clone().add(new T.Vector3(...bore)).toArray()
+ return g
 }

@@ -1,138 +1,184 @@
 import * as T from './three.js'
-import {glove,group,box,batch,cut,tube,mesh,steel,grip,black,dark,edge,gold,glow,blue,white,PI} from './models.js?v=5'
-
-const mix=T.MathUtils.lerp
-const ramp=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
-function glyphPlate(parent,text,width,height,x,y,z){
+import {group,mesh,box,batch,tube,metal,texture,steel,dark,black,edge,gold,glow,PI} from './models.js?v=6'
+import {hunter} from './armor.js?v=6'
+const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp
+const ice=glow(0xc5edff),warm=glow(0xffc181)
+const deck=texture('bulkhead.webp')
+export const panels=metal(0x606b77,.48,.42,deck)
+const floor=metal(0x626976,.35,.49,deck)
+function haze(){
+ const c=document.createElement('canvas');c.width=c.height=128
+ const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64)
+ for(let [x,v] of [[0,1],[.17,.53],[.5,.15],[1,0]])r.addColorStop(x,'rgba(255,255,255,'+v+')')
+ g.fillStyle=r;g.fillRect(0,0,128,128)
+ return new T.CanvasTexture(c)
+}
+const diffuse=haze()
+export function beam(p,x,y,z,w,h,color,opacity=.28){
+ const material=new T.SpriteMaterial({map:diffuse,color,opacity,depthWrite:false,blending:T.AdditiveBlending,transparent:true})
+ const o=new T.Sprite(material);o.position.set(x,y,z);o.scale.set(w,h,1);p.add(o);return o
+}
+function mark(p,text,x,y,z,w,h){
  const c=document.createElement('canvas');c.width=1024;c.height=128
  const ctx=c.getContext('2d'),map=new T.CanvasTexture(c)
- const paint=()=>{
-  ctx.clearRect(0,0,1024,128);ctx.font='88px Mando';ctx.fillStyle='#fbcb85';ctx.textAlign='center'
-  ctx.fillText(text,512,92,992);map.needsUpdate=true
- }
- document.fonts.load('88px Mando').then(paint)
- map.colorSpace=T.SRGBColorSpace
+ document.fonts.load('88px Mando').then(()=>{
+  ctx.font='88px Mando';ctx.fillStyle='#ffcd8b';ctx.textAlign='center';ctx.fillText(text,512,93,988);map.needsUpdate=true
+ })
  const m=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
- mesh(parent,new T.PlaneGeometry(width,height),m,x,y,z)
+ mesh(p,new T.PlaneGeometry(w,h),m,x,y,z)
 }
 export function entry(scene,cam,stage){
- const corridor=group(scene),gates=[],arms=[glove(-1),glove(1)]
- cam.add(...arms)
- const door=group(corridor),bay=group(corridor)
- const warning=glow(0xffa440),ok=glow(0x68edca)
- const strips=[]
- for(let side of [-1,1]){
- const panel=group(door);gates.push(panel)
- const plate=group(panel);plate.scale.x=side
- box(plate,black,6,0,-.33,12,16,.53)
- cut(plate,dark,0,0,0,.16,[.16,-3,.16,3,.75,3.59,5,3.59,5,-3.59,.75,-3.59],.042)
- cut(plate,steel,0,0,.12,.1,[.43,-2.13,.43,2.13,1.2,2.92,3.65,2.92,3.65,-2.92,1.2,-2.92],.035)
- cut(plate,black,0,0,.21,.1,[.5,-2.10,.5,2.10,1.24,2.84,3.61,2.84,3.61,-2.84,1.24,-2.84],.02)
- for(let k=0;k<8;k++)box(plate,dark,2.36,-2.24+k*.64,.29,2.35,.598,.029)
- for(let k=0;k<14;k++)box(plate,grip,1.49,-2+k*.31,.319,.38,.12,.039).rotation.z=-.36
- box(plate,gold,.109,0,.133,.12,5.9,.113)
- box(plate,warning,.312,0,.142,.039,4.52,.065)
- box(plate,black,.574,.1,.465,.98,1.65,.26)
- box(plate,dark,.56,.1,.61,.84,1.46,.08)
- for(let j=0;j<4;j++)box(plate,warning,.57,.48-j*.24,.67,.59,.098,.053)
- for(let k of [-1,1]){
- box(plate,edge,.61,k*.96,.411,.854,.075,.072)
- box(plate,grip,2.64,k*1.95,.345,1.48,.14,.1)
- box(plate,white,2.64,k*1.95,.41,1.12,.049,.049)
- }
- batch(plate)
- }
- for(let j=0;j<9;j++){
- const z=j*2.22
- box(bay,black,0,3.74,z,12,.27,2.2)
- box(bay,dark,0,-3.18,z,12,.28,2.19)
- for(let s of [-1,1]){
- box(bay,black,5.83*s,0,z,.28,7.3,2.22)
- box(bay,grip,5.49*s,.22,z,.48,6.84,.31)
- box(bay,steel,5.18*s,.18,z,.162,5.16,.212)
- box(bay,white,5.08*s,.32,z,.083,2.49,.123)
- box(bay,black,4.55*s,2.98,z,1.83,.52,.34).rotation.z=-s*.72
- box(bay,black,4.55*s,-2.61,z,1.83,.52,.34).rotation.z=s*.72
- box(bay,gold,4.55*s,-1.71,z,.064,.083,2.21)
- box(bay,edge,2.36*s,-3.019,z,.14,.043,2.12)
- box(bay,white,2.65*s,3.526,z,.183,.04,1.84)
- box(bay,black,1.36*s,-3.01,z,.15,.055,2.21)
- box(bay,grip,2.1*s,-3.01,z,.38,.03,1.95)
- strips.push([j,box(corridor,ok,2.12*s,-2.968,z,.105,.03,1.81)])
- }
- }
- batch(bay)
- const cheaper=new Map()
- corridor.traverse(o=>{
- if(!o.isMesh||!o.material.isMeshStandardMaterial)return
- const m=o.material
- if(!cheaper.has(m))cheaper.set(m,new T.MeshPhongMaterial({color:m.color,shininess:24,specular:0x2a3039}))
- o.material=cheaper.get(m)
- })
- glyphPlate(gates[0],'ALIIT',1.52,.32,-.97,1.31,.66)
- glyphPlate(gates[1],'FETT',1.52,.32,.97,1.31,.66)
- let last=-1
- const visor=document.createElement('div')
- visor.id='visor';visor.setAttribute('aria-hidden','true')
- visor.innerHTML='<div class="hood"></div><div class="glass"></div><div class="ticks"></div><div class="hudText mando">ALIIT FETT</div><div class="visorScan"></div><div class="rangeRuler"></div>'
+ let ready=false,actor,last=-1,smoke
+ const hall=group(scene),door=group(hall),hatch=[],decking=group(hall)
+ const visor=document.createElement('div');visor.id='visor';visor.setAttribute('aria-hidden','true')
+ visor.innerHTML='<div class="hood"></div><div class="glass"></div><div class="ticks"></div><div class="hudText mando">ALIIT FETT</div><div class="rangeRuler"></div>'
  stage.after(visor)
- const notice=document.createElement('div')
- notice.id='lock';notice.innerHTML='<span class="mando">BESKAR</span> <b></b>';visor.append(notice)
+ const shadow=new T.MeshBasicMaterial({map:diffuse,color:0x000000,transparent:true,depthWrite:false,opacity:.86})
+ const contact=mesh(hall,new T.PlaneGeometry(4.2,5.3),shadow,0,-3.828,0);contact.rotation.x=-PI/2
+ // Keep the shadow frustum tight on the moving armour.
+ const sun=scene.children.find(o=>o.isDirectionalLight)
+ scene.add(sun.target)
+ sun.shadow.mapSize.set(1024,1024)
+ Object.assign(sun.shadow.camera,{left:-4.7,right:4.7,bottom:-4.7,top:4.7,near:.25,far:23})
+ sun.shadow.bias=-.00032;sun.shadow.normalBias=.017;sun.shadow.radius=2
+ function keyAt(x,y,z){
+  sun.position.set(x-5,y+8,z+5)
+  sun.target.position.set(x,y,z)
+ }
+ const back=new T.DirectionalLight(0x90d6ff,4.15);back.position.set(4.3,6,-3);hall.add(back)
+ const amber=new T.PointLight(0xff9747,63,10);amber.position.set(-4,1.2,12.5);hall.add(amber)
+ const key=new T.PointLight(0x93caff,49,10);key.position.set(3,2.5,20.3);hall.add(key)
+ const ambient=new T.FogExp2(0x0e1c29,.043)
+ function setup(){
+  if(ready)return
+  ready=true
+  actor=hunter();scene.add(actor.root);actor.root.visible=false
+  const hull=group(decking)
+  for(let j=0;j<9;j++){
+   const z=1.7+j*3.6
+   box(hull,panels,0,4.15,z,14,.28,3.598)
+   for(let k=-1;k<=1;k++)box(hull,floor,k*4.42,-3.96,z,4.41,.24,3.59)
+   for(let s of [-1,1]){
+    box(hull,panels,s*6.42,.04,z,.64,7.84,3.6)
+    box(hull,black,s*5.833,.03,z-1.75,.62,7.8,.41)
+    box(hull,steel,s*5.52,.1,z-1.75,.052,5.85,.305)
+    box(hull,dark,s*4.979,3.311,z-1.75,2.02,.8,.59).rotation.z=-s*.787
+    box(hull,black,s*4.944,-3.22,z-1.75,2.29,.76,.61).rotation.z=s*.728
+    box(hull,ice,s*5.46,.615,z-1.75,.071,2.64,.141)
+    box(hull,warm,s*4.02,-3.31,z-1.75,.285,.052,.632)
+    box(hull,grate,s*3.05,-3.826,z,.23,.014,3.562)
+    box(hull,steel,s*2.85,-3.826,z,.054,.014,3.561)
+    box(hull,black,s*1.92,3.913,z,.444,.201,3.52)
+    box(hull,ice,s*1.92,3.791,z,.239,.043,2.13)
+    box(hull,j%2?gold:warm,s*2.646,-3.826,z,.048,.018,3.337)
+    for(let h=0;h<5;h++)box(hull,black,s*3.036,-3.813,z+h*.149,.198,.011,.079)
+    if(j===2||j===4||j===6){
+     beam(hall,s*5.386,.664,z-1.56,2.1,5.66,0x6cbbff)
+     beam(hall,s*4.046,-3.23,z-1.26,2.43,1.42,0xff993b,.31)
+    }
+   }
+  }
+  for(let s of [-1,1]){
+   for(let j=0;j<5;j++)tube(hull,j%2?black:dark,s*(4.55-.193*j),3.644,15,30,.094,.094,'z',12)
+   const leaf=group(door);hatch.push(leaf)
+   box(leaf,panels,s*3.3,0,0,6.596,8.2,.4)
+   box(leaf,black,s*.324,0,.264,.642,8,.34)
+   box(leaf,steel,s*.45,0,.474,.054,8,.038)
+   box(leaf,warm,s*.13,0,.482,.044,6.1,.027)
+   box(leaf,black,s*1.3,.54,.281,2.16,.741,.328)
+   box(leaf,steel,s*1.3,.22,.453,2.14,.015,.013)
+   for(let j of [-1,1]){
+    box(leaf,dark,s*1.372,j*2.83,.287,3.23,.631,.331).rotation.z=j*s*.43
+    box(leaf,black,s*1.452,j*2.85,.474,2.88,.238,.031).rotation.z=j*s*.43
+   }
+   batch(leaf)
+   mark(leaf,s===1?'FETT':'ALIIT',s*1.434,.54,.481,1.65,.45)
+  }
+  box(hull,panels,0,0,-.69,15,9,.243)
+  for(let k of [-1,1]){
+   box(hull,warm,k*4.17,.45,-.383,.051,4.3,.041)
+   box(hull,ice,k*1.87,2.87,-.384,3.25,.079,.038)
+  }
+  batch(hull)
+  const cheaper=new Map()
+  decking.traverse(o=>{
+   if(!o.isMesh||!o.material.isMeshStandardMaterial)return
+   const m=o.material
+   if(!cheaper.has(m))cheaper.set(m,new T.MeshPhongMaterial({map:m.map,color:m.color.clone().multiplyScalar(.69),specular:0x17202a,shininess:32}))
+   o.material=cheaper.get(m)
+  })
+  for(let o of hull.children)o.receiveShadow=true
+  door.position.z=12.37
+  const geo=new T.BufferGeometry(),arr=[]
+  for(let j=0;j<630;j++)arr.push((Math.random()-.5)*10,(Math.random()-.5)*7,Math.random()*25)
+  geo.setAttribute('position',new T.Float32BufferAttribute(arr,3))
+  smoke=new T.Points(geo,new T.PointsMaterial({size:.021,opacity:.47,map:diffuse,color:0xffebc8,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+  hall.add(smoke)
+  reset()
+ }
  function reset(){
- last=-1;corridor.visible=false;arms.forEach(a=>a.visible=false)
+  last=-1;hall.visible=false;keyAt(0,0,0)
+  if(actor)actor.root.visible=false
  }
- function walk(t,d){
- if(last<0){corridor.visible=true;arms.forEach(a=>a.visible=true)}
- const lift=ramp(t,.20,1.13)-ramp(t,2.11,2.83)
- const tap=ramp(t,.89,1.52)-ramp(t,1.71,2.30)
- const open=ramp(t,1.74,3.35)
- const walk=ramp(t,2.27,5.93)
- const stride=t<2.4?0:(t-2.4)*Math.PI*1.78
- const bob=Math.sin(Math.PI*walk)
- const phase=Math.sin(stride)
- const reach=Math.min(cam.aspect,1.75)
- 
- const armScale=Math.min(1,cam.aspect*1.34)
- const travel=12.9-12.9*walk
- const aspectOffset=Math.max(0,1-cam.aspect)
- cam.position.set(.082*phase*bob,.046*Math.cos(2*stride)*bob-.07*lift,d+travel)
- cam.rotation.set(-.122*lift+.014*bob*Math.sin(2*stride),.055*lift+.014*bob*phase,-.055*lift+.016*phase*bob,'YXZ')
- corridor.position.z=d+1.52
- door.position.z=4.1
- 
- gates[0].position.x=-open*6.45
- gates[1].position.x=open*6.45
- door.visible=open<.999
- bay.visible=travel>1.52&&t>1.72
- for(const [j,strip] of strips)strip.visible=bay.visible&&j>=4-Math.floor(open*5)
- // Keep the passage clear immediately before entering the wider weapons bay.
- if(travel<2.45)corridor.position.z+=12*ramp(2.45-travel,0,1.9)
- warning.color.setHex(t>1.52?0x50e5c7:0xff8843)
- notice.querySelector('b').textContent=t<1.52?'Сканирование':t<2.68?'Доступ открыт':'Оружейная'
- notice.classList.toggle('unlocked',t>=1.52)
- notice.style.opacity=ramp(t,.16,.64)-ramp(t,2.6,3.14)
- const size=.397*armScale
- const rest=-1.05+.32*bob+.19*aspectOffset
- for(let i=0;i<2;i++){
- const side=2*i-1,a=arms[i]
- const x=side*(.487*reach+.052*phase*bob*side)
- a.scale.setScalar(size)
- const wave=side*phase*bob*.09
- if(i===0){
-  a.position.set(mix(x,-.342*armScale,lift),mix(rest+wave,-.082,lift),-2.63+lift*.26+.11*phase*bob)
-  a.rotation.set(-.99+.67*lift+wave,-.27*lift,-.39+1.5*lift,'ZXY')
-  a.userData.curl(.76-.32*lift+.065*phase)
- }else{
-  a.position.set(mix(x,.288*armScale,tap),mix(rest+wave,-.437+.154*aspectOffset,tap),-2.53+1.12*tap-.11*phase*bob)
-  a.rotation.set(-.99+.73*tap+wave,-.14*tap,.24+.032*tap,'ZXY')
-  a.userData.curl(.73+.13*tap,tap)
+ function display(t,yaw,pitch,zoom,focus){
+  setup()
+  const root=actor.root
+  root.visible=true;root.rotation.set(pitch,yaw,0,'YXZ')
+  const aspect=cam.aspect
+  const scale=Math.min(1.697,aspect*3.15)*zoom
+  root.scale.setScalar(scale)
+  const pivot=new T.Vector3(0,focus,0).applyQuaternion(root.quaternion).multiplyScalar(-scale)
+  root.position.copy(pivot);root.position.y+=.17
+  actor.pose(t,0,0,.056*Math.sin(t),true)
+  cam.position.set(0,0,6)
  }
- a.position.y-=.62*ramp(t,5.13,5.92)
+ function walk(t){
+  setup()
+  hall.visible=true
+  const hero=actor.root
+  scene.fog=ambient
+  const start=smooth(t,0,1.62),wide=smooth(t,.4,3.47),close=smooth(t,3.6,5.4),end=smooth(t,4.7,6.86)
+  const opening=smooth(t,1.14,2.95)
+  const time=Math.min(5.46,t),ramp=.74
+  const step=(time<ramp?time*time/(2*ramp):time>5.46-ramp?4.72-(5.46-time)**2/(2*ramp):time-ramp/2)*8/4.72
+  const weight=smooth(t,0,.76)*(1-smooth(t,4.66,5.46))
+  const z=20-3.1*.65*step
+  const x=-.2-3.01*smooth(t,2.25,5.68)
+  const side=cam.aspect<.98
+  hero.position.set(x,-3.84,z)
+  hero.scale.setScalar(3.1)
+  hero.visible=true
+  hero.rotation.set(0,PI+.324*Math.sin(smooth(t,2.17,5.38)*PI)-.59*smooth(t,4.78,5.95),0)
+  actor.pose(t,step,weight,.79*(1-start)-.41*close)
+  keyAt(x,-.25,z);contact.position.set(x,-3.821,z+.21)
+  hatch[0].position.x=-opening*6.8;hatch[1].position.x=opening*6.8
+  door.visible=opening<.999
+  smoke.rotation.z=t*.013;smoke.position.y=t*.064
+  const arm=side?.89:1
+  const bob=.048*weight*Math.sin(2*step*PI-.53)
+  const offsetX=4.69-2.15*wide+1.43*close
+  const aim=new T.Vector3(x+(side?.061+.31*wide:.19+1.285*wide-.54*close),1.042-1.519*wide+1.35*close,z-(side?.18:.62)-wide*1.26-close*2.3)
+  const dist=-1.24+4.85*start+6.48*wide-6.53*close
+  cam.position.set(x+offsetX*arm,1.32-.94*wide+.74*close+bob,z+dist)
+  if(side){
+   const align=smooth(t,4.14,5.93)
+   aim.x=mix(aim.x,0,align)
+   aim.y=mix(aim.y,0,align)
+   cam.position.x=mix(cam.position.x,.24,align)
+  }
+  cam.position.lerp(new T.Vector3(0,0,5.3),end)
+  aim.lerp(new T.Vector3(0,0,0),end)
+  cam.lookAt(aim)
+  ambient.density=.041*(1-end)
+  footsteps(t,last)
+  last=t
  }
- for(const [time,key] of [[.15,'scan'],[1.53,'unlock'],[1.82,'gate'],[2.58,'step'],[3.16,'step'],[3.69,'step'],[4.25,'step'],[4.82,'step'],[5.38,'step']]){
- if(last<time&&t>=time&&t-time<.45)sfx(key)
- }
- last=t
- }
- return {walk,reset}
+ return {setup,walk,display,reset}
+}
+const grate=metal(0x0f1316,.68,.43)
+
+export function footsteps(t,last){
+  for(const [time,key] of [[.943,'gate'],[.96,'unlock'],[.96,'step'],[1.55,'step'],[2.14,'step'],[2.73,'step'],[3.32,'step'],[3.91,'step'],[4.5,'step'],[5.16,'step']]){
+   if(last<time&&t>=time&&t-time<.36)sfx(key)
+  }
 }

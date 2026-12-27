@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {group,cut,box,mesh,tube,batch,glow,steel,black,edge,dark,gold} from './models.js?v=5'
+import {group,cut,box,mesh,tube,batch,glow,steel,black,edge,dark,gold} from './models.js?v=6'
 // Hull axis is +Z. The courier flies forward into the planet's atmosphere.
 function corona(){
  const c=document.createElement('canvas');c.width=c.height=128

@@ -1,15 +1,81 @@
 import * as T from './three.js'
-import {entry} from './cabin.js'
-import {batch,group,box,mesh,tube,light,build,firingHand,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=5'
+import {entry,panels,beam,footsteps} from './cabin.js?v=6'
+import {firingHand} from './armor.js?v=6'
+import {batch,group,box,mesh,tube,light,build,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=6'
 const renderer=(()=>{try{return new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return null}})()
 const stage=$('#stage'),info=$('#toolbox'),labels=$('#labels')
 const titles=['WESTAR-35','Наручи','WESTAR-11','Виброкатана','Вибронож','NT-242c']
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Offline 24fps renders of this same rig cover devices with a software GPU.
+// If decoding or networking fails, resume the in-engine tracking shot.
+function film(onTime,onFinish,onFallback,prime){
+ const v=document.createElement('video')
+ if(!v.canPlayType('video/webm; codecs="vp9"')||navigator.connection?.saveData)return
+ const portrait=innerWidth<innerHeight
+ v.src=portrait?'arrival-m.webm':'arrival-d.webm'
+ v.muted=true;v.playsInline=true;v.disablePictureInPicture=true
+ v.setAttribute('aria-hidden','true')
+ v.className='tracking'
+ const clock=()=>performance.now()
+ let active=true,previous=-1,advancedAt=clock(),id=0
+ const stop=()=>{
+  if(!active)return
+  active=false;cancelAnimationFrame(id);v.pause()
+  v.onerror=null;v.onended=null;v.remove()
+  document.removeEventListener('visibilitychange',visibility)
+  v.removeAttribute('src');v.load()
+ }
+ const fail=()=>{
+  if(!active)return
+  stop();onFallback(Math.max(0,previous))
+ }
+ const visibility=()=>{
+  if(document.hidden)v.pause()
+  else{advancedAt=clock();v.play().catch(fail)}
+ }
+ const sync=()=>{
+  if(!active)return
+  const seconds=v.currentTime
+  if(prime&&seconds>=.64){prime();prime=null}
+  if(renderer&&seconds>6.28)v.style.opacity=Math.max(0,(6.86-seconds)/.58)
+  if(!document.hidden){
+   if(seconds!==previous){
+    advancedAt=clock();onTime(seconds,previous);previous=seconds
+   }else if(clock()-advancedAt>1900)return fail()
+  }
+  id=requestAnimationFrame(sync)
+ }
+ v.onerror=fail
+ v.onended=()=>{stop();onFinish()}
+ document.addEventListener('visibilitychange',visibility)
+ stage.append(v);v.play().catch(fail);sync()
+ return stop
+}
+
 function fallback(){
+ let cancel
  window.openRack=active=>{
+ cancel?.();cancel=null
  if(!active)return
+ $('#kit').hidden=true;$('#fx').hidden=true
+ $('#skip').hidden=true
+ if(location.hash==='#armor'){
+  info.innerHTML='<img class="still" alt="Доспех Мериила" src="schema.webp"><h2>Доспех Мериила</h2><small>Для вращения нужен WebGL. Открыта схема.</small>'
+  return
+ }
+ const showRack=()=>{
  $('#skip').hidden=true
  info.innerHTML='<span class="mando" aria-hidden="true">ALIIT FETT</span><h2>Оружейная</h2><small>3D недоступно в этом браузере. Открыты иллюстрации.</small><div>'+titles.map((t,i)=>'<button onclick="detail('+i+')">'+t+'</button>').join('')+'</div>'
+ }
+ if(!reduced){
+  cancel=film(footsteps,showRack,showRack)
+  if(cancel){
+   info.innerHTML='';$('#skip').hidden=false
+   $('#skip').onclick=()=>{cancel?.();showRack()}
+   return
+  }
+ }
+ showRack()
  }
  place()
 }
@@ -18,15 +84,20 @@ else start()
 function start(){
  const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(41,1,.02,100)
  scene.add(cam);light(scene)
+ const gl=renderer.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info')
+ const software=dbg&&/swiftshader|llvmpipe/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+ renderer.shadowMap.enabled=!software
+ renderer.shadowMap.type=T.PCFShadowMap
+ const sun=scene.children.find(o=>o.isDirectionalLight)
  const mist=new T.FogExp2(0x101923,.02)
  
- let animT=0,slow=false
+ let animT=0,slow=false,focus=.95,focusGoal=.95,returnRack=false
  const rack=group(scene),range=group(scene),holder=group(scene),cabin=entry(scene,cam,stage)
  cabin.reset()
  const offhand=group(scene)
  const hands=[firingHand(-1),firingHand(1),firingHand(-1,'support')]
  const aimPoint=new T.Vector3(0,0,-11)
- let roomStarted=false,prevTimeWalk=-1
+ let videoStop=null,roomStarted=false,prevTimeWalk=-1
  const legends=['WESTAR 35','BESKAR','WESTAR 11','VIBROKATANA','VIBROKNIFE','NT 242C']
  let mode='desk',index=0,models=[],rackItems=[],zoom=1,yaw=-.45,pitch=.16,t0=0,dirty=true,drag=null,score=0,shots=0,fireAt=-1,prev=0
  let twin,bolt,flare,reticle
@@ -34,8 +105,37 @@ function start(){
  let moving=false
  let launch=false,auto=false,vx=0,vy=0,goal=1,inspectStart=0,scope=false,hitTime=-10
  const particles=group(range),drift=[]
+ const taskLight=new T.PointLight(0xffdfb8,0,8)
+ scene.add(taskLight)
  const backLight=new T.PointLight(0xffbd78,0,10)
  scene.add(backLight)
+ // A brief reflected arc follows the actual blade edge during a swing.
+ const strip=new T.PlaneGeometry(1,1,1,13)
+ const trail=new T.Mesh(strip,new T.ShaderMaterial({
+  vertexShader:'varying vec2 st; void main(){st=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 st; uniform vec3 tint; void main(){float f=pow(st.y,2.2)*pow(st.x,.87);gl_FragColor=vec4(tint,f*(.23+.5*smoothstep(.962,1.,st.x)));}',
+  uniforms:{tint:{value:new T.Color(0x8acfff)}},side:T.DoubleSide,transparent:true,
+  blending:T.AdditiveBlending,depthWrite:false
+ }))
+ scene.add(trail);trail.visible=false;trail.frustumCulled=false
+ const history=[]
+ function stroke(dt){
+  if(dt>=.85||dt<0||reduced){trail.visible=false;return}
+  const shape=strip.attributes.position,blade=models[index].userData
+  const start=new T.Vector3().fromArray(blade.origin),end=start.clone()
+  start.x-=index===3?2.05:.75
+  end.x-=index===3?5.26:2.59;end.y+=index===3?.231:-.006
+  history.unshift([dt,holder.localToWorld(start),holder.localToWorld(end)])
+  while(history.length>14||history.length>1&&dt-history.at(-1)[0]>.118)history.pop()
+  trail.visible=history.length>1&&dt>.05&&dt<.813
+  if(!trail.visible)return
+  trail.material.uniforms.tint.value.setHex(index===3?0x86d6ff:0xeac499)
+  for(let j=0;j<14;j++){
+   const [,a,b]=history[Math.round(j*(history.length-1)/13)]
+   shape.setXYZ(j*2,a.x,a.y,a.z);shape.setXYZ(j*2+1,b.x,b.y,b.z)
+  }
+  shape.needsUpdate=true
+ }
  const cooling=glow(0xffc480)
  for(let i=0;i<23;i++){
  const a=box(particles,i%2?white:cooling,0,0,0,.02,.135,.02)
@@ -48,11 +148,12 @@ function start(){
  const w=canvas.parentNode.clientWidth,h=canvas.parentNode.clientHeight
  if(!w||!h)return
  const walking=mode==='walk'
- const limit=walking?(slow?540:1180):1570
- renderer.setPixelRatio(Math.min(1.75,devicePixelRatio,limit/w,(walking&&slow?570:1310)/h));renderer.setSize(w,h,false)
+ const limit=walking?(slow?(software?600:1056):1536):1920
+ renderer.setPixelRatio(Math.min(1.75,devicePixelRatio,limit/w,(walking&&slow?870:1536)/h));renderer.setSize(w,h,false)
  cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true
  }
  function setup(){
+ cabin.setup()
  const border=glow(0xc8995c)
  for(let i=0;i<6;i++){
  const a=batch(build(i));models.push(a)
@@ -63,14 +164,17 @@ function start(){
  if(i===0){
  const second=model.clone();second.position.set(.35,.435,-.21);model.position.set(-.31,-.08,.14);mount.add(second)}
  box(g,black,0,0,-.62,4.22,2.4,.22)
- box(g,grip,0,0,-.49,3.94,2.13,.06)
- for(let j=-4;j<=4;j++)box(g,black,0,j*.205,-.447,3.94,.053,.035)
+ box(g,panels,0,0,-.49,3.94,2.13,.06)
+ for(let j=-3;j<=3;j++)box(g,black,0,j*.243,-.447,3.49,.017,.035)
  for(const s of [-1,1]){
  box(g,steel,2.055*s,0,-.398,.062,2.28,.10)
  box(g,dark,0,1.124*s,-.402,4.02,.1,.09)
  box(g,gold,s*1.66,1.114,-.339,.285,.06,.052)
  for(let k of [-1,1])tube(g,edge,s*1.98,k*1.087,-.329,.075,.051,.051,'z',8)
- box(g,dark,.78*s,-.12,-.298,.16,.48,.32)}
+ const seat=[-.074,-.416,.157,.065,.04,.147][i]
+ tube(g,black,s*.86,seat,-.18,.513,.087,.087,'z',22)
+ tube(g,steel,s*.86,seat,.069,.04,.094,.094,'z',22)
+ tube(g,black,s*.86,seat,.097,.023,.065,.065,'z',20)}
  box(g,white,0,1.01,-.35,1.92,.043,.072)
  g.remove(mount)
  for(let j=-7;j<8;j++){
@@ -82,29 +186,28 @@ function start(){
  box(g,gold,a*1.66,-.78,-.29,.37,.043,.085)
  box(g,black,a*1.66,-.78,-.25,.11,.053,.02)
  }
- batch(g);g.add(mount)
+ batch(g);g.add(mount);beam(g,0,.987,-.176,3.7,.58,0xffba6a,.24)
  }
- box(rack,black,0,0,-1.31,26,26,.7)
- for(let i=-12;i<=12;i++)box(rack,dark,i,0,-.91,.034,26,.05)
- for(let s of [-1,1]){
- box(rack,black,s*8.6,0,5,1,15,13)
- for(let j=0;j<6;j++){
- box(rack,steel,s*8,0,j*2.4,.4,15,.2)
- box(rack,border,s*7.76,.1,j*2.4,.1,5,.07)
- box(rack,dark,0,-4.4,j*2.4,17,.2,2.35)
- box(rack,white,s*6,-4.28,j*2.4,.12,.02,1.6)
- }}
+ const wall=group(rack)
+ box(wall,panels,0,0,-1.31,27,21,.7)
+ for(let j=-6;j<=6;j++){
+  box(wall,black,j*2.209,0,-.91,.071,14,.087)
+  if(j===-3||j===3)box(wall,gold,j*2.209,0,-.761,.055,8,.039)
+ }
+ batch(wall)
+ const rangeWalls=group(range)
  for(let j=0;j<10;j++){
- box(range,black,0,-3,-j*3,19,.25,2.95)
- box(range,dark,0,4,-j*3,19,.4,2.94)
+ box(rangeWalls,panels,0,-3,-j*3,19,.25,2.95)
+ box(rangeWalls,dark,0,4,-j*3,19,.4,2.94)
  for(let s of [-1,1]){
- box(range,black,s*6,0,-j*3,.4,8,2.95)
- box(range,steel,s*5.75,0,-j*3,.22,8,.13)
- box(range,white,s*4.55,3.76,-j*3,.18,.07,2)
- box(range,border,s*4.58,-2.84,-j*3,.095,.05,2.47)
- box(range,red,s*5.58,-.6,-j*3,.06,.04,3)
+ box(rangeWalls,panels,s*6,0,-j*3,.4,8,2.95)
+ box(rangeWalls,steel,s*5.75,0,-j*3,.22,8,.13)
+ box(rangeWalls,white,s*4.55,3.76,-j*3,.18,.07,2)
+ box(rangeWalls,border,s*4.58,-2.84,-j*3,.095,.05,2.47)
+ box(rangeWalls,red,s*5.58,-.6,-j*3,.06,.04,3)
  }}
- box(range,grip,0,0,-29,20,14,.2)
+ box(rangeWalls,grip,0,0,-29,20,14,.2)
+ batch(rangeWalls)
  for(let i=0;i<3;i++){
  let a=group(range);targets.push(a)
  tube(a,steel,0,0,0,.16,.89,.89,'z',48)
@@ -118,25 +221,31 @@ function start(){
  function rackLayout(){
  const cols=cam.aspect<.98?2:3
  const rows=6/cols
- const dist=Math.max((cols*4.42+.35)/cam.aspect,rows*2.57*1.62)/(.74)
+ const dist=Math.max((cols*4.42+.94)/cam.aspect,rows*2.57*(stage.clientHeight<470?1.91:1.68))/.74
+ rack.scale.setScalar(mode==='walk'||mode==='rack'?5.3/dist:1)
  rackItems.forEach((g,i)=>g.position.set((i%cols-(cols-1)/2)*4.42,((rows-1)/2-Math.floor(i/cols))*2.55,0))
- return dist
+ return mode==='walk'||mode==='rack'?5.3:dist
  }
  function drawLabels(){
  const a=stage.clientWidth,b=stage.clientHeight
  cam.updateMatrixWorld()
  rackItems.forEach((g,i)=>{
- let u=g.position.clone().project(cam)
- let w=4.23*b/(cam.position.z*.748)
+ let u=g.position.clone().multiplyScalar(rack.scale.x).project(cam)
+ let w=4.23*rack.scale.x*b/(cam.position.z*.748)
  Object.assign(labels.children[i].style,{left:(u.x+1)*a/2+'px',top:(1-u.y)*b/2+'px',width:w+'px',height:w*.54+'px'})
  })
  }
  function state(m){
+ if(videoStop){videoStop();videoStop=null}
+ trail.visible=false;history.length=0;fireAt=-1
+ $('#replay').hidden=m!=='rack'||reduced
  launch=m==='inspect'&&mode==='rack'&&!reduced
  scene.fog=null
+ taskLight.position.set(-.76,1.68,3.1)
+ taskLight.intensity=m==='rack'?21:m==='armor'?17:m==='inspect'?11:0
  rack.position.set(0,0,0)
  const resizeAfterMove=mode==='walk'||m==='walk'
- mode=m;if(resizeAfterMove)size();dirty=true;t0=now();drag=null;backLight.intensity=0;auto=false;vx=vy=0
+ mode=m;sun.castShadow=!software&&['walk','armor'].includes(m);$('#kit').hidden=!['rack','inspect'].includes(m);if(resizeAfterMove)size();dirty=true;t0=now();drag=null;backLight.intensity=0;auto=false;vx=vy=0
  $('#room').dataset.mode=m
  for(let gun of wallGuns)gun.visible=true
  scope=false;cam.fov=41;cam.updateProjectionMatrix();$('#stage').classList.remove('scoped')
@@ -147,21 +256,63 @@ function start(){
  rack.visible=['walk','rack'].includes(m);range.visible=m==='range'
  holder.visible=['inspect','range'].includes(m)
  cabin.reset()
- if(m==='walk')roomStarted=false
+ if(m==='walk'){
+  roomStarted=false
+  if(software||slow||matchMedia('(pointer:coarse)').matches){
+   videoStop=film(footsteps,()=>state('rack'),seconds=>{
+    videoStop=null;roomStarted=true;t0=now()-seconds;animT=seconds;prevTimeWalk=now()
+   },()=>{
+    if(mode!=='walk')return
+    cam.position.set(0,0,rackLayout());cam.rotation.set(0,0,0)
+    taskLight.intensity=21;renderer.render(scene,cam)
+   })
+  }
+ }
  offhand.visible=m==='range'&&index===0
  if(reticle)reticle.hidden=!range.visible
- scene.background=m==='inspect'?null:new T.Color(0x080c11)
- if(m==='walk'){info.innerHTML='<h2>Ледяной ветер</h2><small>Оружейная палуба</small>'}
+ scene.background=['inspect','armor'].includes(m)?null:new T.Color(0x080c11)
+ if(m==='walk')info.innerHTML='<span class="mando">ALIIT FETT</span><h2>Ледяной ветер</h2><small>Оружейная палуба</small>'
+ if(m==='armor'){
+  goal=zoom=1;focus=focusGoal=.95;yaw=-.28;pitch=.018
+  $('#exit').textContent=returnRack?'← Стенд':'← Главная'
+  info.innerHTML='<span class="mando" aria-hidden="true">BESKAR GAM</span><h2>Доспех Мериила</h2><small>Потяни, чтобы повернуть доспех</small><div>'+btn('out','−')+btn('full','В рост')+btn('helmet','Шлем')+btn('chest','Кираса')+btn('view','Облёт')+btn('in','+')+'</div>'
+  $('#full').onclick=()=>frameArmor(.95,1,-.28)
+  $('#helmet').onclick=()=>frameArmor(1.711,3.52,-.325)
+  $('#chest').onclick=()=>frameArmor(1.339,cam.aspect<.68?1.48:2.38,.36)
+  $('#out').onclick=()=>scale(.82);$('#in').onclick=()=>scale(1.22)
+  $('#view').onclick=toggleAuto
+ }
+
  if(m==='rack'){
  info.innerHTML='<span class="mando" aria-hidden="true">ALIIT FETT</span><h2>Оружейная</h2><small>Выбери предмет на стенде</small>'
  titles.forEach((s,i)=>{
- const b=document.createElement('button');b.innerHTML='<span>'+s+'</span>';b.onclick=()=>inspect(i);labels.append(b)
+ const b=document.createElement('button');b.innerHTML='<span>'+s+'</span>';b.onclick=()=>inspect(i)
+  b.onfocus=b.onpointerenter=()=>{
+   taskLight.position.copy(rackItems[i].position).multiplyScalar(rack.scale.x)
+   taskLight.position.add(new T.Vector3(.17,.63,1.49));taskLight.intensity=10;dirty=true
+  }
+  b.onblur=b.onpointerleave=()=>{
+   if(mode==='rack'){taskLight.position.set(-.76,1.68,3.1);taskLight.intensity=21;dirty=true}
+  }
+  labels.append(b)
  })
  }
  }
+ function toggleAuto(){
+  auto=!auto;inspectStart=now()
+  $('#view').setAttribute('aria-pressed',auto)
+  $('#view').textContent=auto?'Пауза':'Облёт'
+  dirty=true
+ }
+ function frameArmor(h,z,y){
+  if(auto)toggleAuto()
+  goal=z;focusGoal=h;yaw=y;pitch=.01;vx=vy=0;dirty=true
+ }
+ $('#replay').onclick=()=>state('walk')
+ $('#kit').onclick=()=>{returnRack=true;location.hash='armor'}
  function inspect(i){
  index=i;state('inspect');sfx('tick')
- goal=zoom=1;yaw=i===0?-.35:-.34;pitch=i===0?.35:.23
+ goal=zoom=1;yaw=i===0?-.35:i===1?.5:i===4?-.17:-.32;pitch=i===0?.35:i===1?.34:.226
  if(launch)wallGuns[i].visible=false
  holder.clear();offhand.clear();holder.add(models[i])
  models[i].position.set(0,0,0)
@@ -169,16 +320,11 @@ function start(){
  if(i===0){twin=models[0].clone();holder.add(twin);twin.position.set(.36,.57,-.72);models[0].position.set(-.36,-.46,.16)}
  info.innerHTML='<span class="mando" aria-hidden="true">'+legends[i]+'</span><h2>'+items[i][0]+'</h2><small>Потяни, чтобы повернуть · Масштаб кнопками или колесом</small><div>'+btn('out','−')+btn('reset','Сброс')+btn('view','Облёт')+btn('in','+')+btn('ref','Досье')+btn('test',i===3||i===4?'Взмах':'В тир →')+'</div>'
  $('#out').onclick=()=>scale(.82);$('#in').onclick=()=>scale(1.22);$('#reset').onclick=()=>inspect(i)
- $('#view').onclick=()=>{
- auto=!auto;inspectStart=now()
- $('#view').setAttribute('aria-pressed',auto)
- $('#view').textContent=auto?'Пауза':'Облёт'
- dirty=true
+ $('#view').onclick=toggleAuto
+ $('#ref').onclick=()=>show('К осмотру','<h2>'+items[i][0]+'</h2><img class="art" alt="" src="'+(i+2)+'.webp"><p>'+items[i][1]+'</p>'+referenceNotes(i),()=>modal.close())
+ $('#test').onclick=()=>{if(i===3||i===4){history.length=0;fireAt=now();sfx(i);dirty=true}else shootMode()}
  }
- $('#ref').onclick=()=>show('К осмотру','<h2>'+items[i][0]+'</h2><img class="art" alt="" src="'+(i+2)+'.webp"><p>'+items[i][1]+'</p>',()=>modal.close())
- $('#test').onclick=()=>{if(i===3||i===4){fireAt=now();sfx(i);dirty=true}else shootMode()}
- }
- function scale(k){goal=T.MathUtils.clamp(goal*k,.5,2.65);dirty=true}
+ function scale(k){goal=T.MathUtils.clamp(goal*k,.5,mode==='armor'?5.6:2.65);dirty=true}
  function shootMode(){
  state('range');shots=score=0;fireAt=-1
  offhand.clear()
@@ -196,8 +342,8 @@ function start(){
   bind(holder,hands[1],-1.5,-.11,0,1.11,-.12)
   bind(holder,hands[2],.03,-.58,-.16,1.48,0)
  }else{
-  bind(holder,hands[1],.50,-.85,0,1.35,.1)
-  bind(holder,hands[2],-1.62,-.31,-.01,1.42,.02)
+  bind(holder,hands[1],index===2?.76:.638,index===2?-.719:-.562,0,index===2?1.07:.79,.1)
+  bind(holder,hands[2],-1.46,index===2?-.244:-.184,-.01,index===2?1.15:.98,.025)
  }
  for(const a of targets)delete a.userData.hit
  reticle.style.left='50%';reticle.style.top='50%'
@@ -259,16 +405,18 @@ function start(){
  flare.position.copy(start)
  }
  function leave(){
+ if(mode==='armor'&&returnRack){location.hash='armory';return}
  if(mode==='range')inspect(index)
  else if(mode==='inspect'){sfx('tick');state('rack')}
  else home()
  }
  $('#exit').onclick=leave;$('#skip').onclick=()=>state('rack')
  window.openRack=active=>{
- if(active){if(!models.length)setup();stage.append(canvas);size();state(reduced?'rack':'walk')}
- else{mode='desk';canvas.remove()}
+ if(active){if(!models.length)setup();stage.append(canvas);size();state(location.hash==='#armor'?'armor':reduced||returnRack?'rack':'walk');if(mode!=='armor')returnRack=false}
+ else{videoStop?.();videoStop=null;returnRack=false;mode='desk';canvas.remove()}
  }
  place()
+ addEventListener('finishmap',()=>dirty=true)
  addEventListener('resize',()=>{if(canvas.parentNode?.clientWidth)size()})
  addEventListener('keydown',e=>{
  if(modal.open||$('#room').hidden)return
@@ -287,7 +435,7 @@ function start(){
  if(!drag)return
  let dx=e.clientX-drag.x
 
- if(mode==='inspect'){
+ if(mode==='inspect'||mode==='armor'){
  if(!reduced){vx=T.MathUtils.clamp(e.movementX*.006,-.15,.15);vy=T.MathUtils.clamp(e.movementY*.006,-.15,.15)}
  yaw=drag.yaw+dx*.011;pitch=drag.pitch+(e.clientY-drag.y)*.011
  }
@@ -297,13 +445,13 @@ function start(){
  drag=null;dirty=true
  }
  canvas.onpointercancel=()=>{drag=null;dirty=true}
- canvas.onwheel=e=>{if(mode==='inspect'){e.preventDefault();scale(e.deltaY>0?.9:1.1)}}
+ canvas.onwheel=e=>{if(mode==='inspect'||mode==='armor'){e.preventDefault();scale(e.deltaY>0?.9:1.1)}}
 
  function frame(){
  requestAnimationFrame(frame)
- if(mode==='desk'||document.hidden||!canvas.clientWidth||modal.open)return
+ if(videoStop||mode==='desk'||document.hidden||!canvas.clientWidth||modal.open)return
  const t=now(),elapsed=t-t0,dt=t-fireAt,delta=Math.min(.06,t-prev);prev=t
- const ongoing=mode==='walk'||mode==='range'&&(dt<.82||elapsed<1)||mode==='inspect'&&(elapsed<1.14||dt<.88||auto||Math.abs(vx)+Math.abs(vy)>.0006||Math.abs(zoom-goal)>.001)
+ const ongoing=mode==='walk'||mode==='armor'&&(!reduced||auto||Math.abs(zoom-goal)>.001)||mode==='range'&&(dt<.82||elapsed<1)||mode==='inspect'&&(elapsed<1.14||dt<.88||auto||Math.abs(vx)+Math.abs(vy)>.0006||Math.abs(zoom-goal)>.001)
  if(!dirty&&!moving&&!ongoing)return
  moving=ongoing
  dirty=false
@@ -312,19 +460,31 @@ function start(){
  const d=rackLayout()
  if(mode==='walk'){
   if(!roomStarted){t0=t;animT=0;roomStarted=true;prevTimeWalk=t}
-  if(animT>0&&t-prevTimeWalk>.09&&!slow){slow=true;size()}
-  animT=Math.min(t-t0,animT+.32)
+  if(animT>.26&&t-prevTimeWalk>.085&&!slow){slow=true;size()}
+  animT=Math.min(t-t0,animT+.42)
   prevTimeWalk=t
   cabin.walk(animT,d)
-  rack.visible=animT>=1.74
-  if(animT>=5.93){state('rack');cam.position.set(0,0,d);cam.rotation.set(0,0,0);drawLabels()}
+  taskLight.intensity=21*ease(clamp((animT-4.7)/2.16))
+  rack.visible=animT>1.16
+  if(animT>=6.86){state('rack');cam.position.set(0,0,d);cam.rotation.set(0,0,0);drawLabels()}
  }else {cam.position.z=d;drawLabels()}
+ }else if(mode==='armor'){
+ if(!drag){
+  yaw+=vx*delta*37;pitch+=vy*delta*34
+  vx*=Math.exp(-delta*7);vy*=Math.exp(-delta*7)
+ }
+ pitch=T.MathUtils.clamp(pitch,-1.26,1.26)
+ const easeIn=reduced?1:1-Math.exp(-delta*8)
+ zoom+=(goal-zoom)*easeIn;focus+=(focusGoal-focus)*easeIn
+ if(auto)yaw+=delta*.658
+ cabin.display(reduced?0:t,yaw,pitch,zoom,focus)
  }else if(mode==='inspect'){
  cam.position.z=6
  const progress=launch?ease(clamp(elapsed/.86)):1
  const life=elapsed
- const swing=(index===3||index===4)&&dt<.7?Math.sin(dt/.7*PI)**2:0
- const s=Math.min(cam.aspect*(index===0?3.16:3.62),index===0?2.85:index===1?2.94:5.13)/models[index].userData.width
+ const swing=(index===3||index===4)&&dt<.85&&!reduced?Math.sin(dt/.85*PI)**2:0
+ const slash=swing*Math.sin(8.46*dt-2.62)
+ const s=Math.min(cam.aspect*(index===0?3.16:3.62),index===0?2.85:index===1?3.6:5.13)/models[index].userData.width
  const dist=rackLayout(),origin=rackItems[index].position
  rack.visible=progress<1
  if(rack.visible){scene.fog=mist;mist.density=progress*.125}else scene.fog=null
@@ -341,11 +501,16 @@ function start(){
  const rotate=auto?Math.sin((t-inspectStart)*1.15)*.3:0
  const pivot=launch?Math.sin(progress*PI):0
  const base=(index===1?2.21:index===0?2.55:3.36)/models[index].userData.width
- holder.scale.setScalar(T.MathUtils.lerp(base,s*zoom,progress))
- holder.rotation.set(.19+(pitch-.19+rotate)*progress,yaw*progress+swing*1.26-pivot*.5,swing*1.37+.12*pivot+(index===0?.095*progress:0),'YXZ')
- holder.position.set(origin.x*(1-progress),(.15+origin.y)*(1-progress)+progress*.22+.12*pivot,-(dist-6)*(1-progress))
+ holder.scale.setScalar(T.MathUtils.lerp(base,s*zoom,progress)*(1-.245*swing))
+ holder.rotation.set(.19+(pitch-.19+rotate)*progress,yaw*progress+swing*.97-pivot*.5,slash*.84+.12*pivot+(index===0?.095*progress:index===3?.18*progress:index===4?.137*progress:0),'YXZ')
+ holder.position.set(origin.x*(1-progress),(.15+origin.y)*(1-progress)+progress*.22+.12*pivot+slash*.048,-(dist-6)*(1-progress)+.43*swing)
  backLight.position.set(-4+8*clamp(life/1.1),1.6,1.5)
  backLight.intensity=3+10*Math.sin(clamp(life/1.1)*PI)
+ if(index===3||index===4){
+  stroke(dt)
+  backLight.position.set(-4+8*clamp(dt/.81),.73,1.21)
+  backLight.intensity+=13*swing
+ }
  }else{
  const recoil=reduced?0:Math.exp(-dt*12)*Math.sin(dt*34)*1.94,sign=index===0&&shots%2?-1:1
  const draw=reduced?0:1-ease(clamp(elapsed/.51))

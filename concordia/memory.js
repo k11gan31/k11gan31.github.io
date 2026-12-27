@@ -36,12 +36,65 @@ function sfx(key){
  }
 }
 $('#fx').onclick=()=>{soundOn=!soundOn;$('#fx').textContent=soundOn?'Звук вкл':'Звук выкл';sfx('tick')}
-$('#sound').onclick=async()=>{
- const music=$('#music');music.volume=.36
- if(music.paused)await music.play();else music.pause()
- $('#sound').setAttribute('aria-pressed',!music.paused)
- $('#sound').textContent=music.paused?'♫ Музыка':'Ⅱ Пауза'
+const march=$('#music'),lament=$('#odyssey')
+let playing=false,finale=false,fade=0,changedSong=false
+function scoreLabels(){
+ const title=finale?'Odysseus':changedSong?'Ледяной ветер':'Vode An'
+ const cue=$('.cuePlayer')
+ if(cue){
+  cue.textContent=(playing&&finale?'Ⅱ ':'♫ ')+'Odysseus'
+  cue.setAttribute('aria-pressed',playing&&finale)
+ }
+ for(const b of document.querySelectorAll('#sound,.playScore,.roomScore')){
+  b.setAttribute('aria-pressed',playing)
+  b.title=(playing?'Приостановить':'Слушать')+' · '+title
+  b.setAttribute('aria-label',b.title)
+  b.textContent=b.id==='sound'?(playing?'Ⅱ '+title:'♫ Музыка'):(playing?'Ⅱ':'♫')
+ }
 }
+function score(){
+ cancelAnimationFrame(fade)
+ const track=finale?lament:march,old=finale?march:lament
+ scoreLabels()
+ if(!playing){old.pause();track.pause();return}
+ const start=performance.now(),v=old.volume
+ if(track.paused){
+  track.volume=.01
+  track.play().catch(e=>{if(e.name!=='AbortError'){playing=false;scoreLabels()}})
+ }
+ const end=finale?.65:.27
+ function mix(t){
+  const a=Math.min(1,Math.max(0,(t-start)/1450))
+  old.volume=v*(1-a);track.volume=end*a
+  if(a<1)fade=requestAnimationFrame(mix)
+  else old.pause()
+ }
+ fade=requestAnimationFrame(mix)
+}
+function toggleScore(){playing=!playing;score()}
+function cuePlay(){if(!finale){syncScore(true);if(!playing)toggleScore()}else toggleScore()}
+march.loop=false
+march.onended=()=>{
+ if(!playing||finale)return
+ changedSong=!changedSong
+ march.src=changedSong?'wind.mp3':'vode-an.mp3'
+ score()
+}
+function syncScore(force=false){
+ const cue=$('#farewell')
+ const now=!!cue && (finale||force===true||cue.getBoundingClientRect().top<innerHeight*.78)
+ if(finale===now)return
+ reader.classList.toggle('evening',now)
+ if(now&&$('.location'))$('.location').textContent='Ледяной ветер · Кресло у окна'
+ finale=now
+ if(now)lament.currentTime=0
+ score()
+}
+$('#sound').onclick=toggleScore
+lament.onended=()=>{if(finale){playing=false;scoreLabels()}}
+addEventListener('scroll',syncScore,{passive:true})
+addEventListener('hashchange',()=>{syncScore();scoreLabels()})
+scoreLabels();syncScore()
 const comic=$('#comic'),line=$('#speech')
 function perspective(){
  const x=+$('#comic input').value
@@ -52,7 +105,7 @@ $('#comic input').oninput=perspective;perspective()
 function place(){
  nav.classList.remove('open')
  $('#duo').hidden=location.hash!=='#arena'
- $('#room').hidden=location.hash!=='#armory'
+ $('#room').hidden=!['#armor','#armory'].includes(location.hash)
  if(!$('#room').hidden&&!window.openRack)$('#toolbox').innerHTML='Подготовка стенда…'
  if(window.openRack)openRack(!$('#room').hidden)
 }

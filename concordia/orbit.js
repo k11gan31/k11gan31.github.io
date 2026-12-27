@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {group,tube,box,mesh,glow,steel,edge,dark,black,gold,batch,light} from './models.js?v=5'
-import {traffic} from './traffic.js'
+import {group,tube,box,mesh,glow,steel,edge,dark,black,gold,batch,light} from './models.js?v=6'
+import {traffic} from './traffic.js?v=6'
 function run(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
  globe.append(renderer.domElement)

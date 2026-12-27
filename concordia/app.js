@@ -25,7 +25,7 @@ function inventory(skill){
 }
 function detail(i){
  const [name,description]=items[i],skill=i>=6,first=skill?6:0,last=skill?14:5
- show(skill?'Навыки':'Арсенал',`<h2>${name}</h2><img class="art" src="${i+2}.webp" alt="${name}"><p>${description}</p>${!skill?'<button class="outline" onclick="inventory(0)">В оружейную →</button>':''}<div class="end"><button class="outline" onclick="detail(${i===first?last:i-1})">← Назад</button><button class="primary" onclick="detail(${i===last?first:i+1})">Далее →</button></div>`,()=>inventory(+skill))
+ show(skill?'Навыки':'Арсенал',`<h2>${name}</h2><img class="art" src="${i+2}.webp" alt="${name}"><p>${description}</p>${referenceNotes(i)}${!skill?'<button class="outline" onclick="inventory(0)">В оружейную →</button>':''}<div class="end"><button class="outline" onclick="detail(${i===first?last:i-1})">← Назад</button><button class="primary" onclick="detail(${i===last?first:i+1})">Далее →</button></div>`,()=>inventory(+skill))
 }
 const reader=$('#reader'), art=[
  ['portrait','Мериил Фетт · Без шлема',51],
@@ -38,7 +38,7 @@ const reader=$('#reader'), art=[
  ['portrait','Конкордия · Мастерская',53],
  ['portrait','Мериил · Ангар Феттов',54],
  ['well','Колодец · Третья смена',53],
- ['pair','Конкордия · День клятвы',50]]
+ ['pair','Конкордия · День клятвы',50],['window','Ледяной ветер · Кресло у окна',53]]
 let size=innerWidth<650?19:21
 try{size=+localStorage.getItem('fett-size')||size}catch{}
 function list(){
@@ -69,7 +69,7 @@ function font(delta){
  reposition(prev)
 }
 function route(){
- reading=false
+ reading=false;reader.classList.remove('evening')
  modal.close()
  const n=Number(location.hash.match(/^#chapter-(\d+)$/)?.[1])-1
  document.body.classList.toggle('reading',!!chapters[n])
@@ -86,10 +86,10 @@ function route(){
  const [title,paragraphs]=chapters[n],[file,caption,x]=art[n]
  document.title=title+' · Мериил Фетт'
  reader.style.setProperty('--size',size+'px')
- reader.innerHTML=`<div class="bar"><button class="micro" aria-label="Главная" onclick="home()">← Главная</button><button id="layout" onclick="toggleLayout()">${reader.classList.contains("wide")?"С артом":"Только текст"}</button><button onclick="list()">☰ Главы</button><button aria-label="Уменьшить шрифт" onclick="font(-1)">А−</button><button aria-label="Увеличить шрифт" onclick="font(1)">А+</button><span id="meter"></span></div>
- <div class="spread"><button class="scene" onclick="${file==='schema'?'dossier(true)':'enlarge('+n+')'}"><img src="${file}.webp" alt="" style="object-position:${x}% center;${file==='schema'?'object-fit:contain':''}"><span>${caption}<small class="micro">${file==='schema'?'Изучить схему':'Рассмотреть'} ↗</small></span></button>
+ reader.innerHTML=`<div class="bar"><button class="micro" aria-label="Главная" onclick="home()">← Главная</button><button class="playScore" onclick="toggleScore()" aria-label="Музыка">♫</button><button id="layout" onclick="toggleLayout()">${reader.classList.contains("wide")?"С артом":"Только текст"}</button><button onclick="list()">☰ Главы</button><button aria-label="Уменьшить шрифт" onclick="font(-1)">А−</button><button aria-label="Увеличить шрифт" onclick="font(1)">А+</button><span id="meter"></span></div>
+ <div class="spread"><button class="scene" onclick="${file==='schema'?'dossier(true)':'enlarge('+n+')'}">${n===11?'<img class="vow" src="pair.webp" alt="">':''}<img src="${file}.webp" alt="" style="object-position:${x}% center;${file==='schema'?'object-fit:contain':''}"><span>${n===11?'<b class="location">Конкордия · День клятвы</b>':caption}<small class="micro">${file==='schema'?'Изучить схему':'Рассмотреть'} ↗</small></span></button>
  <div class="prose">${n===3?'<button class="outline" onclick="location.hash=&quot;arena&quot;" style="margin-bottom:26px">Два взгляда на арену ↗</button>':''}<div class="micro">${n>=8?'Продолжение · ':''}Глава ${pad(n+1)} / ${chapters.length}</div><h2 tabindex="-1">${title}</h2>
- ${paragraphs.map(p=>'<p>'+p+'</p>').join('')}
+ ${paragraphs.map(p=>p===farewell?'<figure class="orbitLoss"><button onclick="zoom(&quot;window&quot;,&quot;Кресло у окна&quot;,()=>modal.close())" aria-label="Рассмотреть кресло у окна"><img alt="Шлем Сайры в пустом кресле" src="window.webp"></button></figure><p id="farewell">'+p+'</p><button class="cuePlayer" onclick="cuePlay()">♫ Odysseus</button>':'<p>'+p+'</p>').join('')}
  <div class="end">${n?'<button class="outline" onclick="readChapter(current-1)">← Назад</button>':'<button class="outline" onclick="list()">Все главы</button>'}${n===chapters.length-1?'<button class="primary" onclick="home()">На главную</button>':'<button class="primary" onclick="readChapter(current+1)">'+(n===7?'Продолжение':'Следующая глава')+' →</button>'}</div></div></div>`
  reading=true
  $('.prose h2').focus({preventScroll:true})
@@ -97,7 +97,7 @@ function route(){
  document.fonts.ready.then(()=>{if(reading&&current===n&&pos&&Math.abs(progress-pos)<.03)reposition(pos)})
 }
 function enlarge(n){
- const [file,caption]=art[n]
+ const [file,caption]=art[n===11&&!reader.classList.contains('evening')?10:n]
  zoom(file,caption,()=>modal.close())
 }
 function zoom(file,title,back){
@@ -123,8 +123,8 @@ function dossier(tab=0,index=0){
  const photo=(id,label)=>`<button class="full" onclick="zoom('${id}','${label}',()=>dossier(${tab}))"><img src="${id}.webp" alt="${label}"><span>Увеличить ↗</span></button>`
  let html=''
  if(tab===0)html=photo('portrait','Мериил без шлема')+'<p class="micro">Конкордия · 28 лет · Клан Фетт</p><p>'+profile.join('</p><p>')+'</p><button class="primary" onclick="dossier(3)">Исходный портрет ↗</button>'
- if(tab===1)html='<div class="rig"><div class="blue"><img src="schema.webp" alt="Схема доспеха Мериила">'+parts.map(([x,y,name],i)=>`<button class="pin" aria-label="${name}" title="${name}" style="top:${y}%;left:${x}%" onclick="selectPart(${i})">${i+1}</button>`).join('')+'</div><div class="spec" aria-live="polite"></div></div>'
- if(tab===2)html=photo('pair','Сайра и Мериил')+'<p class="micro">Продолжение · Главы 09–11</p><p>Сайра Венн — мандалорка, пилот почтового катера и двоюродная сестра Када. На Джоллисе она знает каждую семью по имени. Именно Сайра приносит Мериилу список пропавших после рейда Вейла.</p><p>Золотые лучи на шлеме, чёрная коса и дальномер отличают её броню. В открытом ангаре на Конкордии Сайра и Мериил дают друг другу брачные клятвы.</p><button class="primary" onclick="readChapter(8)">Первая встреча →</button>'
+ if(tab===1)html='<button id="armorOpen" class="outline" onclick="modal.close();location.hash=&#39;armor&#39;">Рассмотреть доспех в 3D ↗</button><div class="rig"><div class="blue"><img src="schema.webp" alt="Схема доспеха Мериила">'+parts.map(([x,y,name],i)=>`<button class="pin" aria-label="${name}" title="${name}" style="top:${y}%;left:${x}%" onclick="selectPart(${i})">${i+1}</button>`).join('')+'</div><div class="spec" aria-live="polite"></div></div>'
+ if(tab===2)html=photo('pair','Сайра и Мериил')+'<p class="micro">Продолжение · Главы 09–12</p><p>Сайра Венн — мандалорка, пилот почтового катера и двоюродная сестра Када. На Джоллисе она знает каждую семью по имени. Именно Сайра приносит Мериилу список пропавших после рейда Вейла.</p><p>Золотые лучи на шлеме, чёрная коса и дальномер отличают её броню. В открытом ангаре на Конкордии Сайра и Мериил дают друг другу брачные клятвы.</p><button class="primary" onclick="readChapter(8)">Первая встреча →</button> <button class="outline" onclick="readChapter(11)">Обратный адрес ↗</button>'
  if(tab===3)html=photo('face','Исходный портрет')+'<p class="micro">Портрет из квенты</p>'+photo('suit','Исходная броня')+'<p class="micro">Доспех из квенты</p>'
  show(['Мериил Фетт','Схема доспеха','Сайра Венн','Архив Феттов'][tab],tabs+html,()=>modal.close())
  if(tab===1)selectPart(index)
@@ -138,4 +138,18 @@ function toggleLayout(){
  const wide=reader.classList.toggle('wide')
  $('#layout').textContent=wide?'С артом':'Только текст'
  reposition(ratio)
+}
+
+// Preserve the original dossier art. Related prop photographs are labelled
+// separately so that custom variants never appear to be production originals.
+function referenceNotes(i){
+ const related=[null,
+ ['Наручи Феттов','Детали костюма · DH-P/FX','https://www.dhpfx.com/shop/boba-jango-fett-mandalorian-gauntlet-kit'],
+ ['Карабин семейства WESTAR','Реплика карабина WESTAR-35 · Dungeons & Starships','https://dungeonsandstarships.ca/products/westar-35-carbine-blaster-with-modular-08499'],
+ ['Световая дорожка клинка','Световой реквизит SIRIUS · Hypebrother','https://www.hypebrother.com/product-cyberpunk-katana-sirius.html'],
+ ['Виброклинок','Фотографии реплики · RPF','https://www.therpf.com/forums/threads/mandalorian-vibroblade.337151/'],
+ ['NT-242','Масштабная модель 1:12','https://www.ebay.com/itm/144192590907']][i]
+ if(!related)return ''
+ const [hint,label,url]=related
+ return '<details class="sources"><summary>Референс · '+hint+'</summary><p>Основой модели послужил рисунок из досье. Для сравнения можно посмотреть фотографии похожего реквизита.</p><a href="'+url+'" rel="noopener noreferrer" target="_blank">'+label+' ↗</a></details>'
 }
