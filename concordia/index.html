@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071019"><title>Mereel Fett — Конкордский Призрак</title>
-<link rel="preload" href="desk.webp" as="image">
+<link rel="preload" href="ice.webp" as="image">
 <style>
 @font-face{font-family:os;src:url(type.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#050d15;color:#f2f6f9;font:16px Arial,sans-serif;--ice:#88e4fa;--pad:6vw;--edge:#b4ddf239}button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:none;padding:0;text-decoration:none;transition:.2s}button:hover,a:hover,.active{color:var(--ice)}button:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:3px}button:disabled{opacity:.25;cursor:default}
@@ -22,26 +22,27 @@ footer{height:116px;border-top:1px solid var(--edge)}.micro{font-size:11px;lette
 #track{display:flex;gap:8px;width:44%}#track button{flex:1;height:44px;display:grid;align-items:center}#track button:before{content:"";height:3px;background:#ffffff38}#track button:hover:before,#track .active:before{background:var(--ice);box-shadow:0 0 12px #7cdfff60}.square{width:46px;height:46px;display:grid;place-items:center;font:23px Arial}.controls{gap:10px}
 #inspect{position:absolute;top:47%;left:75%;width:42px;height:42px;border:1px solid #bdedff99;border-radius:50%;background:#0b1a26b0;font-size:25px;box-shadow:0 0 0 7px #bdf2ff24;color:var(--ice)}#inspect:hover{background:#184454;transform:scale(1.1)}
 dialog{background:#09141f;color:inherit;padding:0;border:1px solid var(--edge);width:min(850px,94vw);max-height:90svh;overflow:auto;scrollbar-color:#496273 #09141f}
-dialog::backdrop{background:#020912ce;backdrop-filter:blur(9px)}dialog .row{padding:14px 5%;background:#0a1824;position:sticky;top:0;border-bottom:1px solid var(--edge);z-index:2}#content{padding:5%}h2{font-size:clamp(28px,4vw,46px);margin-bottom:28px}p{font:18px/1.7 Arial;color:#d1dce6}.entry{width:100%;display:flex;gap:20px;align-items:center;text-align:left;border-bottom:1px solid var(--edge);padding:16px 0;font-size:18px}.entry:after{content:'↗';margin-left:auto;color:var(--ice)}.entry img{width:90px;height:55px;object-fit:contain;background:#162535}.art{width:100%;max-height:43svh;object-fit:contain;background:#122332}.tabs{display:flex;gap:25px;margin:10px 0 22px}.tabs button{font:21px os;text-transform:uppercase}.end{display:flex;justify-content:space-between;gap:14px;margin-top:30px;flex-wrap:wrap}
+dialog::backdrop{background:#020912ce;backdrop-filter:blur(9px)}dialog .row{padding:14px 5%;background:#0a1824;position:sticky;top:0;border-bottom:1px solid var(--edge);z-index:2}#content{padding:5%}h2{font-size:clamp(28px,4vw,46px);margin-bottom:28px}p{font:18px/1.7 Arial;color:#d1dce6}.entry{width:100%;display:flex;gap:20px;align-items:center;text-align:left;border-bottom:1px solid var(--edge);padding:16px 0;font-size:18px}.entry:after{content:'→';margin-left:auto;color:var(--ice)}.entry img{width:90px;height:55px;object-fit:contain;background:#162535}.art{width:100%;max-height:43svh;object-fit:contain;background:#122332}.tabs{display:flex;gap:25px;margin:10px 0 22px}.tabs button{font:21px os;text-transform:uppercase}.end{display:flex;justify-content:space-between;gap:14px;margin-top:30px;flex-wrap:wrap}
 @media(max-width:850px){nav{display:none}nav.open{display:flex;position:absolute;top:64px;left:0;right:0;height:auto;background:#06111c;z-index:5;flex-direction:column;gap:0;padding:15px}nav button{height:46px}header{height:64px}#menu{display:block;font-size:24px}#sound{margin-left:auto}.brand{font-size:18px}.brand svg{width:32px}main{height:calc(100svh - 64px)}h1{font-size:14vw}.chapter{max-width:49%}#track{width:27%}}
 @media(max-width:650px){
 main{min-height:640px}main:before{background-size:auto 77%;background-position:77% top}main:after{background:linear-gradient(0deg,#050d15 23%,transparent 58%),linear-gradient(50deg,#050d15 22%,transparent 66%)}article{margin:auto 0 0;padding:0 0 30px}h1{font-size:min(21vw,11svh);margin:.14em 0 .33em}.label{font-size:10px;letter-spacing:2px;gap:10px}.label:before{width:24px}#sound span,#track{display:none}.actions button,.primary,.outline{padding:0 12px;letter-spacing:1px;font-size:10px;height:48px;gap:9px}.actions button:first-child{flex:1}.actions{gap:10px}#inspect{top:37%;left:79%;width:34px;height:34px}footer{height:103px}.chapter{max-width:65%}.chapter strong{font-size:16px}.square{width:39px;height:39px}.micro{font-size:10px}p{font-size:17px}.entry{font-size:16px;gap:12px}}
-</style><link rel="stylesheet" href="reader.css?v=3">
-<link rel="stylesheet" href="memory.css"><header><a class="brand" href="./">МЕРИИЛ ФЕТТ</a>
-<nav><button onclick="list()">Главы</button><button onclick="dossier()">Досье</button><button onclick="dossier(true)">Броня</button><button onclick="inventory(1)">Навыки</button><button onclick="location.hash='armory'">Оружейная</button></nav>
-<button id="sound" aria-label="Музыка" aria-pressed="false">♫ Музыка</button><button id="menu" aria-label="Меню">☰</button></header>
+</style><link rel="stylesheet" href="reader.css?v=4">
+<link rel="stylesheet" href="memory.css?v=4"><link rel="stylesheet" href="orbit.css"><header><a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 7L23 40 16 14 23 20 32 14 25 40 45 7 35 12 42 3 24 14 6 3 13 12Z"/></svg>МЕРИИЛ ФЕТТ</a>
+<nav><button onclick="list()">Главы</button><button onclick="dossier()">Досье</button><button onclick="dossier(true)">Броня</button><button onclick="inventory(1)">Навыки</button><button id="duet" onclick="location.hash='arena'">Два взгляда</button></nav>
+<button id="door" onclick="location.hash='armory'">Оружейная →</button><button id="sound" aria-label="Музыка" aria-pressed="false">♫ Музыка</button><button id="menu" aria-label="Меню">☰</button></header>
 <main>
-<div id="wall"></div>
-<h1>Тень<br>игрушки</h1>
-<div id="toy"><div id="ring"></div></div>
-<div class="choices"><div class="row"><button aria-label="Предыдущая глава" onclick="moveToy(-1)">←</button><button id="rotate" onclick="moveToy(1)">Поверни кораблик</button><button aria-label="Следующая глава" onclick="moveToy(1)">→</button></div>
-<button id="chapterGo" onclick="readChapter()"><span id="number"></span> · <b id="title"></b> ↗</button>
-<div hidden><div id="track"></div><span id="start"></span></div></div>
-<button id="door" onclick="location.hash='armory'">В оружейную &nbsp;→</button>
-<button id="duet" onclick="location.hash='arena'">Два взгляда &nbsp;↗</button>
+<div id="sky"></div>
+<div id="globe" aria-label="Повернуть объект"></div>
+<div id="placeArt"></div>
+<div id="flight">
+<div class="micro" id="sector"></div><h1 id="destination"></h1><p id="intro"></p>
+<div class="actions"><button class="jump" id="enter">Начать спуск <span>↓</span></button><button id="continue" onclick="readChapter()"></button></div>
+</div>
+<div id="ground" inert><button id="up">← На орбиту</button><div class="micro" id="where"></div><h2 id="landing"></h2><div id="routes"></div></div>
+<div id="pathbar"><button id="prevStop" aria-label="Назад">←</button><div id="places"></div><button id="nextStop" aria-label="Вперёд">→</button></div>
 </main>
 <section hidden id="duo">
-<div class="row"><button onclick="home()">← Главная</button><button onclick="readChapter(3)">Глава 04 ↗</button></div>
+<div class="row"><button onclick="home()">← Главная</button><button onclick="readChapter(3)">Глава 04 →</button></div>
 <div id="comic"><div id="left"></div><div id="right"></div><b>Мериил</b><b>Кад</b><input aria-label="Переключить воспоминание" type="range" min="0" max="100" value="50"></div>
 <div id="speech"></div></section>
 <section id="room" hidden>
@@ -50,4 +51,4 @@ main{min-height:640px}main:before{background-size:auto 77%;background-position:7
 </section>
 <audio id="music" src="wind.mp3" preload="none" loop></audio>
 <section id="reader" hidden></section><dialog><div class="row"><button id="back" class="micro"></button><button class="square" aria-label="Закрыть" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
-<script src="archive.js?v=3"></script><script src="app.js?v=3"></script><script src="memory.js"></script><script type="module" src="studio.js"></script></html>
+<script src="archive.js?v=4"></script><script src="app.js?v=4"></script><script src="memory.js?v=4"></script><script type="module" src="studio.js?v=4"></script><script src="route.js"></script><script type="module" src="orbit.js"></script></html>

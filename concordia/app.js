@@ -5,11 +5,7 @@ function home(){if(location.hash)location.hash="";nav.classList.remove('open');m
 $('#menu').onclick=()=>nav.classList.toggle('open')
 function selectChapter(i){
  current=i
- if(window.shadowChange)shadowChange(i)
- $('#number').textContent='Глава '+pad(i+1)+' / '+pad(chapters.length)
- $('#title').textContent=chapters[i][0]
- $('#start').textContent=i===bookmark?'Продолжить':i?'Читать главу':'Читать историю'
- $('#track').innerHTML=chapters.map(([name],j)=>`<button class="${j===i?'active':''}" title="${name}" aria-label="${name}" onclick="selectChapter(${j})"></button>`).join('')
+ if(window.routeLabel)routeLabel()
 }
 selectChapter(chapters[bookmark]?bookmark:0)
 function show(label,html,back=home){
@@ -34,14 +30,14 @@ function detail(i){
 const reader=$('#reader'), art=[
  ['portrait','Мериил Фетт · Без шлема',51],
  ['schema','Броня · Текущая конфигурация',50],
- ['concordia','Конкордский Призрак',73],
+ ['ice','Конкордия · Крепость',31],
  ['arena','Арена · Спасение Када',63],
  ['arena','«Перекрёсток» · Выход с арены',64],
- ['concordia','Конкордия · Ледяные вершины',72],
- ['concordia','Мериил · Доспехи клана',79],
+ ['port','Нар-Шаддаа · Нижние уровни',48],
+ ['wreck','X-77 · Склеп дроидов',32],
  ['portrait','Конкордия · Мастерская',53],
  ['portrait','Мериил · Ангар Феттов',54],
- ['pair','Сайра и Мериил · Семейный архив',58],
+ ['well','Колодец · Третья смена',53],
  ['pair','Конкордия · День клятвы',50]]
 let size=innerWidth<650?19:21
 try{size=+localStorage.getItem('fett-size')||size}catch{}

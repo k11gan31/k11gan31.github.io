@@ -6,25 +6,8 @@ header{position:absolute;inset:0 0 auto;z-index:4;border:0;background:linear-gra
 #sound{font-size:12px}
 #sound[aria-pressed=true]{color:#ffbd63}
 nav button:hover,#door:hover,#duet:hover,#room button:hover{color:#ffbd63}
-main{height:100svh;min-height:600px;display:block;padding:0;background:linear-gradient(0deg,#0f0603 0%,transparent 21%),url(desk.webp) center/100% 100% no-repeat}
 main:after,main:before{display:none}
-h1{position:absolute;top:23%;left:18%;mask:none;color:#ffe1ab;font:normal clamp(55px,5.2vw,130px)/1.08 Georgia;letter-spacing:.087em;text-align:center;text-shadow:0 3px 20px #230b00;margin:0;background:none}
-h1:after{content:'────  ◇  ────';font:17px Georgia;display:block;margin-top:18px}
-#wall{position:absolute;top:9%;left:50%;width:41%;height:61%;mix-blend-mode:multiply;mask-image:linear-gradient(black 57%,transparent 98%);filter:blur(5px);opacity:.9}
-#wall svg{height:100%;width:100%;stroke:none;fill:#1c1009}
-#toy{position:absolute;left:24%;width:52%;height:47%;bottom:11%;touch-action:none;cursor:grab}
 canvas{display:block;width:100%;height:100%}
-#toy:active,#stage:active{cursor:grabbing}
-#toy canvas{position:relative}
-#ring{position:absolute;bottom:11%;left:11%;height:23%;width:78%;border-radius:50%;border:1px solid #f4d695ae;background:radial-gradient(ellipse,#140600ed,transparent 71%)}
-#ring:after{content:'';position:absolute;bottom:-6px;left:49%;height:10px;width:10px;background:#613418;border:1px solid #ffdd96;transform:rotate(45deg)}
-.choices{position:absolute;bottom:2.5%;text-align:center;left:50%;transform:translateX(-50%);width:max-content;max-width:96%}
-.choices .row{justify-content:center;font:21px Georgia;gap:24px}
-#rotate{font:17px Georgia;text-transform:uppercase;letter-spacing:.22em}
-#chapterGo{margin-top:10px;color:#ffd68d;font:16px Georgia}
-#chapterGo:hover{text-decoration:underline}
-#door,#duet{position:absolute;bottom:6%;font-size:13px;padding:12px 0;border-bottom:1px solid var(--edge)}
-#door{right:5%}#duet{left:5%}
 #room,#duo{position:fixed;inset:0;z-index:8;background:#111216}
 #roomtop,#duo .row{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:0 0 auto;z-index:4;padding:20px 4%;background:linear-gradient(#070604df,transparent)}
 #stage,#labels,#flash{position:absolute;inset:0;touch-action:none}
@@ -59,13 +42,6 @@ dialog,dialog .row,.bar,#reader{background:#191412}
 header{height:64px}.brand{font-size:14px}.brand,.choices .row{letter-spacing:.13em}
 nav.open{background:#20150f}
 nav button{font-size:15px}
-#door,#duet{bottom:1%;font-size:10px}
-.choices{bottom:9%}
-#toy{width:91%;left:4.5%;bottom:19%;height:36%}
-#wall{left:28%;top:14%;width:68%;height:47%}
-main{background-size:100% 100%,auto 89%;background-position:center,44% top}
-h1{font-size:7vw;top:12%;left:6%}
-h1:after{font-size:10px}
 #room button,#roomtop button,#labels span,#toolbox button,#duo .row button{font-size:11px;letter-spacing:0;padding:9px}
 #labels button{padding:0}
 #toolbox h2{font-size:19px}#toolbox small{font-size:12px}

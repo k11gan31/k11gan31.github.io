@@ -1,21 +1,3 @@
-const helmet='M10 390L15 302Q22 266 126 241L140 208L121 146Q83 204 60 158Q45 123 78 91Q63 149 102 125L113 82L91 32L132 57Q174 18 236 49L273 20L253 81L267 125Q297 147 302 93Q340 176 284 174L251 154L235 221L250 241Q356 265 361 300L387 390Z'
-const head='M12 390L43 285L126 243L147 206L126 176L116 131L124 83L101 88L137 43L129 26L176 32L195 16L207 30L253 20L272 56L268 121L253 136L240 184L215 201L220 238L325 277L380 390Z'
-const tooth='M126 47Q189 15 276 67L259 146Q253 281 108 375Q189 241 134 142L111 119Z'
-const gun='M16 113L291 102L334 128L336 181L314 187L366 317L281 338L242 243L174 246L136 198L29 198ZM170 197L186 230L236 227L224 193Z'
-const shuttle='M12 309L111 193L144 190L177 39L214 26L259 205L293 205L393 333L302 293L280 346L249 314L197 333L149 304L109 347L93 289Z'
-const scope='M181 10H214V75H181ZM181 316H214V393H181ZM10 181H79V212H10ZM319 181H390V212H319ZM195 52A148 148 0 1 1 194 52ZM195 82A118 118 0 1 0 196 82ZM195 172A25 25 0 1 1 194 172Z'
-const tag='M105 47Q196 16 292 51L311 306Q214 359 111 319ZM198 63A22 22 0 1 1 197 63Z'
-const mask='M104 273L98 148Q108 39 190 43Q283 37 306 142L309 285L225 319L213 202L287 136L211 167L187 165L115 129L180 203L176 316Z'
-const cup='M71 95H288V136Q394 117 371 228Q356 284 286 275L273 321H98ZM285 168V242Q342 250 342 194Q338 155 285 168Z'
-const shadows=[helmet,tooth,gun,'twins',head,scope,tag,shuttle,cup,mask,'lovers']
-window.shadowChange=i=>{
- const path=(d,transform='')=>'<path fill-rule="evenodd" transform="'+transform+'" d="'+d+'"/>'
- const wall=$('#wall')
- wall.innerHTML='<svg viewBox="0 0 400 400">'+(i===3||i===10?path(helmet,'translate(-22 89) scale(.65)')+path(i===3?head:mask,'translate(411 88) scale(-.62 .66)'):path(shadows[i]))+'</svg>'
- wall.animate([{opacity:0,transform:'translateX(10%) scale(.85)'},{opacity:.9,transform:'none'}],{duration:440})
-}
-shadowChange(current)
-function moveToy(d){selectChapter((current+d+chapters.length)%chapters.length);sfx('tick')}
 let soundOn=true,ac
 function wake(){
  if(!window.AudioContext)return
@@ -40,7 +22,8 @@ function sfx(key){
  gain.gain.value=level;gain.gain.exponentialRampToValueAtTime(.0001,t+d)
  source.connect(filter).connect(gain).connect(ac.destination);source.start()
  }
- if(key==='tick'){noise(1300,510,.15,.32);tone(247,100,.09,.08,'triangle')}
+ if(key==='flight'){noise(3800,70,2.8,.42);tone(175,33,1.66,.32,'sine');tone(66,100,.9,.09,'triangle',.46)}
+ else if(key==='tick'){noise(1300,510,.15,.32);tone(247,100,.09,.08,'triangle')}
  else if(key==='step'){tone(97,44,.29,.24,'sine');noise(720,170,.39,.48)}
  else if(key==='hit'){tone(1590,1470,.5,.09,'sine',.05);tone(2180,2290,.22,.045,'sine',.09)}
  else if(key===3||key===4){noise(560,5000,.62,.9);tone(key===3?837:1240,264,.48,.14,'triangle')}

@@ -16,9 +16,9 @@ function grain(wood){
 }
 const scratches=grain(false),timber=grain(true)
 function alloy(color,roughness=.32,metalness=.81,map=scratches){
- return new T.MeshStandardMaterial({color,metalness,roughness,map,bumpMap:map,bumpScale:.008})
+ return new T.MeshStandardMaterial({color,metalness,roughness,map,bumpMap:map,bumpScale:.024})
 }
-export const steel=alloy(0x9ba7b2),edge=alloy(0xe0e1de,.26),black=alloy(0x333844,.51,.62),dark=alloy(0x555b62),gold=alloy(0xdb9156,.27),leather=alloy(0x71402b,.62,.16),grip=alloy(0x222126,.85,.09)
+export const steel=alloy(0x94a3b0),edge=alloy(0xe0e1de,.26),black=alloy(0x242c32,.51,.62),dark=alloy(0x485057),gold=alloy(0xdb9156,.27),leather=alloy(0x71402b,.62,.16),grip=alloy(0x222126,.85,.09)
 const wood=alloy(0x995020,.58,.05,timber),burnt=alloy(0x381908,.72,.1,timber)
 export const glow=c=>new T.MeshBasicMaterial({color:c})
 export const blue=glow(0x88efff),red=glow(0xff5722),white=glow(0xffedc2)
@@ -53,22 +53,6 @@ export function light(scene){
  scene.add(new T.HemisphereLight(0xfff3de,0x888da9,1.4))
  for(let [x,y,z,color,p] of [[-4,5,4,0xffd5a1,3],[3,1,-3,0xc7eaff,5],[4,1,4,0xb7dfff,1.4]]){
  const l=new T.DirectionalLight(color,p);l.position.set(x,y,z);scene.add(l)}
-}
-export function toy(){
- const p=group()
- cut(p,wood,0,0,0,.57,[-1.8,-.04,-1.45,.15,-.4,.27,1.38,.18,1.5,-.16,.85,-.24,-1.45,-.19],.08)
- cut(p,burnt,0,0,0,.42,[-1.12,.19,-.56,.58,-.15,.61,.24,.26],.045)
- cut(p,wood,0,0,0,.11,[.35,.15,1.38,1,1.56,.97,1.38,.1],.025)
- for(const k of [-1,1]){
- const a=group(p);a.rotation.x=k*PI/2
- cut(a,wood,0,0,0,.075,[-.93,.12,.63,1.79,1,1.8,.64,.23],.055)
- for(let i=0;i<3;i++)box(a,burnt,.48-i*.09,1.5-i*.105,0,.32,.04,.18)
- tube(p,wood,.8,0,k*.51,1.5,.255,.21)
- for(let x of [.18,1.26,1.53])tube(p,burnt,x,0,k*.51,.06,.273)
- tube(p,burnt,1.56,0,k*.51,.05,.19)
- for(let x of [-.56,-.17]) box(p,wood,x,.39,k*.238,.036,.42,.04)
- }
- return p
 }
 function screw(p,x,y,z){
  for(let k of [-1,1]){tube(p,edge,x,y,z*k,.022,.034,.034,'z',8);box(p,black,x,y,k*(z+.014),.045,.01,.005).rotation.z=.65}
@@ -187,6 +171,7 @@ function blade(long){
 }
 export function build(i){
  const p=[pistol,bracer,()=>rifle(false),()=>blade(true),()=>blade(false),()=>rifle(true)][i]()
+ finishing(p,i)
  const bounds=new T.Box3().setFromObject(p),g=group()
  p.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-1);g.add(p)
  g.userData.width=bounds.max.x-bounds.min.x
@@ -235,4 +220,106 @@ export function batch(root){
  root.add(new T.Mesh(geo,m))
  }
  return root
+}
+function finishing(p,i){
+ const azure=glow(0x68ddf5),amber=glow(0xffb850)
+ // Raised shell seams, worn witness marks and recessed bolt heads.
+ function rail(x,y,z,w,h,m){for(let k of [-1,1])box(p,m,x,y,z*k,w,h,.013)}
+ function rivets(x,y,z,count,d){for(let j=0;j<count;j++)screw(p,x+j*d,y,z)}
+ function band(x,y,r,w,m=edge){tube(p,m,x,y,0,w,r,r,'x',32)}
+ if(i===0){
+ for(let k of [-1,1]){
+ cut(p,black,0,0,k*.215,.013,[-.97,-.15,-.69,-.26,-.34,-.11,.1,-.07,.19,-.145,-.22,-.18,-.76,-.33,-1.07,-.25],.009)
+ for(let j=0;j<6;j++)box(p,edge,-.25+j*.09,.212,k*.228,.038,.11,.027).rotation.z=-.4
+ for(let j=0;j<9;j++)box(p,leather,.60+j*.017,-.345-j*.075,k*.214,.25,.029,.018).rotation.z=.3
+ box(p,steel,.71,-.64,k*.221,.084,.13,.015).rotation.z=.2
+ }
+ rail(-.68,.268,.217,1.12,.018,edge)
+ rail(-.68,-.23,.27,.23,.021,gold)
+ rail(.4,.069,.28,.084,.041,azure)
+ rivets(-1.13,-.116,.27,2,.21)
+ shell(p,black,-1.04,.411,0,.17,.1,.11)
+ box(p,amber,-1.04,.449,0,.179,.03,.035)
+ band(-1.47,.02,.199,.017,gold)
+ }
+ if(i===1){
+ for(let k of [-1,1]){
+ const unit=group(p,-.08,.32,.49*k)
+ unit.rotation.x=k*.69
+ shell(unit,black,0,0,0,1.9,.29,.236)
+ shell(unit,steel,.31,.161,0,.92,.069,.21)
+ for(let j=0;j<8;j++)box(unit,dark,.015+j*.09,.21,0,.037,.025,.225)
+ for(let j=0;j<3;j++)box(unit,j===2?amber:red,-.3-j*.185,.16,0,.12,.042,.145)
+ tube(unit,edge,-.92,.12,0,.43,.096)
+ tube(unit,black,-1.15,.12,0,.04,.075)
+ }
+ for(let j=0;j<13;j++){
+ const g=group(p);g.rotation.x=j*PI*2/13
+ box(g,grip,0,.508,0,2.26,.046,.18).rotation.z=.075
+ }
+ for(let x of [-1.16,1.15])mesh(p,new T.TorusGeometry(x<0?.455:.642,.026,6,40),leather,x,0,0).rotation.y=PI/2
+ rivets(-.32,-.07,.66,6,.21)
+ }
+ if(i===2||i===5){
+ rail(1.68,.127,.214,1.29,.033,gold)
+ rail(.04,-.212,.359,1.27,.022,black)
+ rail(.13,-.204,.374,.8,.014,edge)
+ for(let k of [-1,1]){
+ cut(p,dark,0,0,k*.225,.021,[1.16,-.062,2.37,-.073,2.58,-.52,2.4,-.52,2.1,-.19,1.37,-.15],.015)
+ for(let j=0;j<7;j++)box(p,grip,2.69,-.53+j*.13,k*.241,.15,.045,.038)
+ for(let j=0;j<6;j++)box(p,dark,-.76+j*.014,-.83+j*.083,k*.218,.34,.029,.018).rotation.z=-.105
+ for(let j=0;j<4;j++)box(p,j<3?azure:black,-.33+j*.104,.07,k*.409,.059,.04,.022)
+ }
+ shell(p,black,1.83,.407,0,1.06,.079,.375)
+ rivets(1.3,.046,.261,4,.36)
+ rivets(-.44,.26,.29,3,.19)
+ if(i===5){
+ for(let j=0;j<10;j++)band(-1.445+j*.043,.79,.362-j*.014,.017,j===0?gold:black)
+ for(let j=0;j<8;j++)band(.916+j*.046,.79,.253,.022,grip)
+ for(let k of [-1,1]){
+ tube(p,steel,.056,.8,k*.21,.184,.143,.143,'z',18)
+ tube(p,black,.056,.8,k*.314,.041,.132,.132,'z',30)
+ tube(p,gold,.056,.8,k*.34,.012,.088,.088,'z',32)
+ }
+ const glass=new T.MeshPhysicalMaterial({color:0x104152,metalness:.46,roughness:.12,clearcoat:1})
+ band(-1.543,.79,.294,.01,glass)
+ band(1.321,.79,.204,.02,glass)
+ band(-1.55,.79,.07,.02,azure)
+ for(let j=0;j<11;j++)band(-3.35+j*.087,.04,.132,.045,dark)
+ for(let j=0;j<3;j++)band(-4.5+j*.05,.04,.145,.024,gold)
+ shell(p,dark,-2.11,-.22,0,.54,.132,.36)
+ rail(-2.183,-.226,.214,.22,.04,gold)
+ }else{
+ rail(-1.924,.11,.303,1.42,.035,steel)
+ rivets(-2.51,-.182,.304,5,.276)
+ rail(-1.99,-.294,.275,1.43,.054,black)
+ shell(p,black,.2,.54,0,.66,.12,.37)
+ for(let k of [-1,1])box(p,dark,.24,.72,k*.142,.25,.29,.058)
+ shell(p,steel,.24,.891,0,.285,.062,.36)
+ box(p,red,.24,.709,0,.05,.043,.048)
+ }
+ }
+ if(i===3||i===4){
+ const n=i===3?14:9,L=i===3?4.55:2.1
+ for(let k of [-1,1]){
+ cut(p,i===3?edge:dark,0,0,k*.069,.009,[-L+.34,.049,-L+.79,.137,-.19,.137,-.19,.105,-L+.82,.098],.003)
+ for(let j=0;j<n;j++)box(p,gold,-.28-j*.071,.05,k*.084,.022,.066,.005).rotation.z=-.56
+ cut(p,black,0,0,.089*k,.016,[-.06,-.15,-.51,-.15,-.32,-.091,-.08,-.061],.007)
+ }
+ for(let j=0;j<11;j++){
+ const g=group(p,.135+j*.11,0,0)
+ mesh(g,new T.TorusGeometry(.15,.018,5,21),i===3?leather:dark,0,0,0).rotation.y=1.21
+ }
+ rivets(-.238,-.109,.116,1,0)
+ band(1.299,0,.161,.036,gold)
+ if(i===3){
+ for(let k of [-1,1]){
+ shell(p,steel,-.09,.289*k,0,.33,.066,.255)
+ box(p,blue,-.13,.29*k,0,.139,.031,.3)
+ }
+ }else{
+ mesh(p,new T.TorusGeometry(.097,.027,8,32),steel,1.527,0,0)
+ for(let j=0;j<6;j++)box(p,black,-.4-j*.075,.181,0,.044,.048,.11)
+ }
+ }
 }
