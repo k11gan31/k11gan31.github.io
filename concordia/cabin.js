@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {group,mesh,box,batch,tube,metal,texture,steel,dark,black,edge,gold,glow,PI} from './models.js?v=6'
-import {hunter} from './armor.js?v=7'
+import {hunter} from './armor.js?v=8'
 const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp
 const ice=glow(0xc5edff),warm=glow(0xffc181)
 ice.color.multiplyScalar(3.75);warm.color.multiplyScalar(3.1)
@@ -121,17 +121,28 @@ export function entry(scene,cam,stage){
   last=-1;hall.visible=false;keyAt(0,0,0)
   if(actor)actor.root.visible=false
  }
- function display(t,yaw,pitch,zoom,focus){
+ function display(t,yaw,pitch,zoom,focus,poseTime){
   setup()
   const root=actor.root
   root.visible=true;root.rotation.set(pitch,yaw,0,'YXZ')
   const aspect=cam.aspect
-  const scale=Math.min(1.697,aspect*3.15)*zoom
+  const full=1-smooth(zoom,1,1.27)
+  const scale=Math.min(1.697,aspect*(3.15+.54*full))*zoom
   root.scale.setScalar(scale)
   const pivot=new T.Vector3(0,focus,0).applyQuaternion(root.quaternion).multiplyScalar(-scale)
   root.position.copy(pivot);root.position.y+=.17
-  actor.pose(t,0,0,.056*Math.sin(t),true)
+  actor.pose(t,0,0,.056*Math.sin(t),true,poseTime)
   cam.position.set(0,0,6)
+  if(focus<=1&&zoom<1.145){
+   cam.updateMatrixWorld()
+   let center=0
+   actor.soles.forEach((foot,i)=>{
+    const v=foot.localToWorld(new T.Vector3(0,-.107,.048)).project(cam)
+    center+=25*(1-v.y)
+    stage.style.setProperty(i?'--right-sole':'--left-sole',((1+v.x)*50)+'% '+((1-v.y)*50)+'%')
+   })
+   stage.style.setProperty('--deck',Math.max(7,Math.min(31,100-(center-6)*1.19))+'%')
+  }
  }
  function walk(t){
   setup()

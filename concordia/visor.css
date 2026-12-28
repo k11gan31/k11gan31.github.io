@@ -112,8 +112,10 @@
 .orbitLoss button{display:block;width:100%}.orbitLoss img{display:block}.scene:not(:has(.vow)) span{z-index:auto}
 #room[data-mode=armor] #stage{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 48% 28%,#718998,#1c2832 50%,#070a0e 78%)}
 #room[data-mode=armor] #stage:before{z-index:-2}
-#room[data-mode=armor].mountain #stage:before{inset:-4%;background:linear-gradient(180deg,#03152466,#101d2830 42%,#040b15f5 90%),url(ice.webp) center 64% / cover;filter:blur(9px) saturate(.75) brightness(.78)}
-#room[data-mode=armor] #stage:after{content:'';pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse clamp(90px,16%,320px) 3.1% at 50% var(--sole,83%),#01060bec,transparent);opacity:var(--feet,0)}
+#room[data-mode=armor] #stage:before{inset:-1.2% -1.2% calc(-1.2% + var(--feet,0) * var(--deck,9%));background:linear-gradient(#05183829,#0b193301 46%,#03080d58 86%,#0b1424),url(bastion.webp) center / max(100%,146svh) 100%;filter:blur(1.3px) brightness(.92);transition:filter .42s}
+#room[data-mode=armor]:not(.mountain) #stage:before{filter:sepia(.67) contrast(1.095) hue-rotate(-34deg) brightness(.98) saturate(1.29)}
+#room[data-mode=armor] #stage{background:#0b1424}
+#room[data-mode=armor] #stage:after{content:'';pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 7vh 1.25vh at var(--left-sole,47% 83%),#01030bfa 10%,#01040b8c 46%,transparent),radial-gradient(ellipse 7vh 1.25vh at var(--right-sole,53% 83%),#01030bfa 10%,#01040b8c 46%,transparent),radial-gradient(ellipse 25vh 4vh at var(--left-sole,50% 83%),#000811a3,transparent);opacity:var(--feet,0)}
 #room[data-mode=armor] #stage canvas{position:relative}
 #room[data-mode=armor] #toolbox{padding-top:56px;background:linear-gradient(transparent,#02050acd)}
 #room[data-mode=armor] #toolbox h2{font:22px os;letter-spacing:.17em;text-shadow:0 1px 9px #000}
@@ -124,3 +126,20 @@
  #room[data-mode=armor] #toolbox h2{font-size:17px}
  #room[data-mode=armor] #toolbox #in,#room[data-mode=armor] #toolbox #out{font-size:16px;width:24px}
 }
+
+#room[data-mode=armor] #toolbox button[aria-pressed=true]{background:#ffd398;color:#151923;border-color:#ffedd3}
+#room[data-mode=armor] #toolbox #stance{letter-spacing:.07em}
+@media(max-width:560px){
+ #room[data-mode=armor] #toolbox div{width:min(99%,410px);margin:7px auto 10px;gap:4px}
+ #room[data-mode=armor] #toolbox div button{height:36px;padding:4px 6px;min-width:0;font-size:9px;letter-spacing:0}
+ #room[data-mode=armor] #toolbox #stance{letter-spacing:.02em}
+}
+@media(max-width:390px){
+ #room[data-mode=armor] #toolbox div{display:grid;grid-template-columns:repeat(4,1fr);width:95%;max-width:346px}
+ #room[data-mode=armor] #toolbox #out,#room[data-mode=armor] #toolbox #in{width:100%}
+ #room[data-mode=armor] #toolbox #out{grid-area:2/1}
+ #room[data-mode=armor] #toolbox #in{grid-area:2/4}
+ #room[data-mode=armor] #toolbox h2{display:none}
+ #room[data-mode=armor] #toolbox{padding:27px 0 4px}
+}
+@media(prefers-reduced-motion:reduce){#room[data-mode=armor] #stage:before{transition:none}}

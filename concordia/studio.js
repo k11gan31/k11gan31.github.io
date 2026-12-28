@@ -1,7 +1,8 @@
+import {grade} from './cel.js?v=8'
 import {cineLens} from './lens.js?v=7'
 import * as T from './three.js'
-import {entry,panels,beam,footsteps} from './cabin.js?v=7'
-import {firingHand} from './armor.js?v=7'
+import {entry,panels,beam,footsteps} from './cabin.js?v=8'
+import {firingHand} from './armor.js?v=8'
 import {batch,group,box,mesh,tube,light,build,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=6'
 const renderer=(()=>{try{return new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return null}})()
 const stage=$('#stage'),info=$('#toolbox'),labels=$('#labels')
@@ -13,7 +14,7 @@ function film(onTime,onFinish,onFallback,prime){
  const v=document.createElement('video')
  if(!v.canPlayType('video/webm; codecs="vp9"')||navigator.connection?.saveData)return
  const portrait=innerWidth<innerHeight
- v.src=portrait?'arrival-m.webm?v=7':'arrival-d.webm?v=7'
+ v.src=portrait?'arrival-m.webm?v=8':'arrival-d.webm?v=8'
  v.muted=true;v.playsInline=true;v.disablePictureInPicture=true
  v.setAttribute('aria-hidden','true')
  v.className='tracking'
@@ -61,7 +62,7 @@ function fallback(){
  $('#kit').hidden=true;$('#fx').hidden=true
  $('#skip').hidden=true
  if(location.hash==='#armor'){
-  info.innerHTML='<img class="still" alt="Доспех Мериила" src="hunter.webp"><h2>Доспех Мериила</h2><small>Для вращения нужен WebGL. Показан кадр из 3D-сцены.</small>'
+  info.innerHTML='<img class="still" alt="Доспех Мериила" src="hunter.webp?v=8"><h2>Доспех Мериила</h2><small>Для вращения нужен WebGL. Показан кадр из 3D-сцены.</small>'
   return
  }
  const showRack=()=>{
@@ -106,7 +107,7 @@ function start(){
  }
  const mist=new T.FogExp2(0x101923,.02)
  
- let angleGoal=null,mountain=true
+ let angleGoal=null,mountain=true,readySince=null
  let animT=0,slow=false,focus=.95,focusGoal=.95,returnRack=false
  const rack=group(scene),range=group(scene),holder=group(scene),cabin=entry(scene,cam,stage)
  cabin.reset()
@@ -294,12 +295,23 @@ function start(){
  scene.background=['inspect','armor'].includes(m)?null:new T.Color(0x080c11)
  if(m==='walk')info.innerHTML='<span class="mando">ALIIT FETT</span><h2>Ледяной ветер</h2><small>Оружейная палуба</small>'
  if(m==='armor'){
-  goal=zoom=cam.aspect<.7?1.95:2.055;focus=focusGoal=1.452;yaw=.45;pitch=-.021
-  setLight()
+  goal=zoom=cam.aspect<.7?1.676:2.055;focus=focusGoal=1.452;yaw=.295;pitch=-.016
+  readySince=null;setLight()
   $('#exit').textContent=returnRack?'← Стенд':'← Главная'
-  info.innerHTML='<span class="mando" aria-hidden="true">BESKAR GAM</span><h2>Доспех Мериила</h2><small>Потяни, чтобы повернуть доспех</small><div>'+btn('out','−')+btn('full','В рост')+btn('helmet','Шлем')+btn('chest','Кираса')+btn('cape','Плащ')+btn('view','Облёт')+btn('in','+')+'</div>'
+  info.innerHTML='<span class="mando" aria-hidden="true">BESKAR GAM</span><h2>Доспех Мериила</h2><small>Потяни, чтобы повернуть доспех</small><div>'+btn('out','−')+btn('full','В рост')+btn('helmet','Шлем')+btn('chest','Кираса')+btn('cape','Плащ')+btn('stance','WESTAR')+btn('view','Облёт')+btn('in','+')+'</div>'
+  $('#stance').setAttribute('aria-pressed','false')
+  $('#stance').setAttribute('aria-label','Поза с карабином WESTAR-11')
+  $('#stance').onclick=()=>{
+   const equip=readySince===null
+   readySince=equip?now():null
+   $('#stance').setAttribute('aria-pressed',String(equip))
+   if(!reduced)canvas.animate([{opacity:.26},{opacity:1}],{duration:265,easing:'ease-out'})
+   sfx('tick')
+   if(equip)frameArmor(cam.aspect<.7?1.292:1.356,cam.aspect<.7?1.308:1.81,cam.aspect<.7?-.449:-.557,true)
+   else frameArmor(1.452,cam.aspect<.7?1.676:2.055,.295)
+  }
   $('#full').onclick=()=>frameArmor(.95,1,-.28)
-  $('#helmet').onclick=()=>frameArmor(1.678,cam.aspect<.68?Math.min(3.49,2.42*Math.max(1,cam.aspect/.54)):3.64,.36)
+  $('#helmet').onclick=()=>frameArmor(1.693,cam.aspect<.68?Math.min(3.49,2.42*Math.max(1,cam.aspect/.54)):3.64,.36)
   $('#cape').onclick=()=>frameArmor(1.06,1.32,2.86)
   $('#chest').onclick=()=>frameArmor(1.339,cam.aspect<.68?1.48:2.38,.36)
   $('#out').onclick=()=>scale(.82);$('#in').onclick=()=>scale(1.22)
@@ -322,8 +334,9 @@ function start(){
  }
  }
  function setLight(){
+  grade(!mountain)
   $('#room').classList.toggle('mountain',mountain)
-  $('#studioLight').textContent=mountain?'Свет · Конкордия':'Свет · Студия'
+  $('#studioLight').textContent=mountain?'Свет · Конкордия':'Свет · Закат'
   $('#studioLight').setAttribute('aria-pressed',String(mountain))
   const [sky,key,edge,fill]=original.map(e=>e[0])
   sky.color.setHex(mountain?0x9cc8ee:0xe3efff);sky.intensity=mountain?.43:1.19
@@ -340,7 +353,8 @@ function start(){
   $('#view').textContent=auto?'Пауза':'Облёт'
   dirty=true
  }
- function frameArmor(h,z,y){
+ function frameArmor(h,z,y,hold=false){
+  if(!hold){readySince=null;$('#stance').setAttribute('aria-pressed','false')}
   if(auto)toggleAuto()
   goal=z;focusGoal=h;pitch=.01;vx=vy=0;dirty=true
   angleGoal=yaw+Math.atan2(Math.sin(y-yaw),Math.cos(y-yaw))
@@ -501,6 +515,7 @@ function start(){
   if(animT>.26&&t-prevTimeWalk>.085&&!slow){slow=true;size()}
   animT=Math.min(t-t0,animT+.42)
   prevTimeWalk=t
+  grade(false,animT)
   cabin.walk(animT,d)
   taskLight.intensity=21*ease(clamp((animT-4.7)/2.16))
   rack.visible=animT>1.16
@@ -519,11 +534,10 @@ function start(){
   if(Math.abs(angleGoal-yaw)<.001){yaw=angleGoal;angleGoal=null}
  }
  const base=1-T.MathUtils.smoothstep(zoom,1,1.14)
- stage.style.setProperty('--feet',String(focus<1?base:0))
- stage.style.setProperty('--sole',(50+100*(focus*Math.min(1.697,cam.aspect*3.15)*zoom-.136)/4.487)+'%')
+ stage.style.setProperty('--feet',String(focus<1?base*(1-T.MathUtils.smoothstep(Math.abs(pitch),.12,.4)):0))
  if(auto)yaw+=delta*.658
  backLight.position.set(-3,.8,-2.8);backLight.color.setHex(0x71bcff);backLight.intensity=42
- cabin.display(reduced?0:t,yaw,pitch,zoom,focus)
+ cabin.display(reduced?0:t,yaw,pitch,zoom,focus,readySince===null?-1:reduced?1:t-readySince)
  }else if(mode==='inspect'){
  cam.position.z=6
  const progress=launch?ease(clamp(elapsed/.86)):1

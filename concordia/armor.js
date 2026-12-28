@@ -1,7 +1,11 @@
+import {readyStance} from './stance.js?v=8'
 import * as T from './three.js'
 import {group,mesh,box,tube,cut,metal,scratches,hide,sweep,surface,steel,edge,black,dark,leather,grip,gold,blue,red,batch,glow,PI} from './models.js?v=6'
 const V=(x,y,z)=>new T.Vector3(x,y,z)
-import {armor,iron,burn,ivory,paint,optic,suit,cloak,wrap,raw,skin,prepare} from './finish.js?v=7'
+import {armor,iron,burn,ivory,paint,optic,suit,cloak,wrap,raw,skin} from './finish.js?v=7'
+import {ink} from './cel.js?v=8'
+armor.side=T.DoubleSide
+const mail=metal(0x797f89),emblem=glow(0xfffaf1)
 const inner=metal(0x090b0f,.7,.42),seam=metal(0x222126,.71,.09,hide)
 // Cross-sections are measured from the pivot of each joint. Partial rings
 // form overlapping armour shells, full rings form the flexible undersuit.
@@ -42,78 +46,101 @@ function grid(p,m,w,h,point){
  }
  return surface(p,m,pos,uv,index)
 }
+// Scalloped brow, a pointed bridge and a recessed vertical vent. The three
+// independently bevelled surfaces share a meridian to keep the V unbroken.
 function helmet(p){
- loft(p,burn,[[-.121,.062,.086],[-.117,.109,.099],[-.09,.124,.109],[.04,.13,.125],[.081,.125,.137]],52,1.72,PI)
- loft(p,inner,[[-.133,.094,.093],[-.099,.103,.099],[.07,.112,.112]],56)
- const dome=(a,b,d=0)=>[Math.sin(a)*(.132+d)*Math.cos(b),.068+(.147+d)*Math.sin(b),(.148+d)*Math.cos(a)*Math.cos(b)-.006]
- grid(p,armor,96,30,(s,t)=>dome((s-.5)*2*PI,t*PI/2))
- for(const [x0,x1,d,m] of [[-.019,.019,.002,iron],[-.016,.016,.004,burn],[-.013,.013,.005,armor],[-.019,-.016,.008,iron],[.016,.019,.008,iron]]){
-  grid(p,m,4,84,(s,t)=>{
-   let x=x0+(x1-x0)*s,f=Math.sqrt(1-(x/.132)**2)
-   return [x,.068+(.147*f+d)*Math.sin(t*PI),(.148*f+d)*Math.cos(t*PI)-.006]
-  })
+ loft(p,burn,[[-.128,.071,.085],[-.11,.116,.112],[-.06,.129,.123],[.04,.129,.132],[.073,.124,.135]],36,1.81,PI)
+ loft(p,inner,[[-.134,.092,.086],[-.08,.106,.089],[.067,.111,.102]],40)
+ const dome=(a,b,d=0)=>[Math.sin(a)*(.132+d)*Math.cos(b),.059+(.148+d)*Math.sin(b),(.15+d)*Math.cos(a)*Math.cos(b)-.005]
+ grid(p,armor,48,16,(s,t)=>dome((s-.5)*2*PI,t*PI/2))
+ const spine=(x,t,h)=>{
+  const f=Math.sqrt(1-(x/.132)**2)
+  return [x,.059+(.148*f+h)*Math.sin(t*PI),(.15*f+h)*Math.cos(t*PI)-.005]
  }
- // Turn down the sidewalls of both raised centre rails.
- for(const side of [-1,1])for(const edge of [1,-1]){
-  const x=(edge===1?.019:.016)*side,f=Math.sqrt(1-(x/.132)**2)
-  grid(p,burn,2,78,(u,t)=>{
-   const h=.008*(edge*side>0?1-u:u)
-   return [x,(.147*f+h)*Math.sin(t*PI)+.068,(.148*f+h)*Math.cos(t*PI)-.006]
-  })
- }
- for(const [y,r,z,h,m] of [[.049,.134,.153,.021,burn],[.068,.134,.15,.005,iron],[.071,.133,.149,.004,armor],[.055,.136,.159,.004,iron],[.059,.136,.156,.007,armor]]){
-  loft(p,m,[[y-.001,r-.002,z-.003],[y,r,z],[y+h,r,z],[y+h+.001,r-.002,z-.002]],96)
+ grid(p,burn,8,40,(s,t)=>spine((s-.5)*.034,t,.002))
+ grid(p,armor,6,40,(s,t)=>spine((s-.5)*.024,t,.003))
+ for(const [y,r,z,h,m] of [[.043,.134,.152,.023,burn],[.064,.135,.151,.008,iron],[.052,.136,.154,.012,armor]]){
+  loft(p,m,[[y-.002,r-.002,z-.004],[y,r,z],[y+h,r,z],[y+h+.002,r-.002,z-.002]],56,1.92,PI)
  }
  pair(p,(g,side)=>{
-  const lower=s=>.011+.028*s**1.18,chin=s=>-.131+.052*s**1.6
-  grid(g,optic,48,8,(s,t)=>[.134*Math.sin(1.49*s),lower(s)-.006+(.065-lower(s))*t,.157*Math.cos(1.49*s)-.002+.0007*Math.sin(t*PI)])
-  grid(g,optic,12,16,(s,t)=>[s*(.018+.002*t),-.131+.155*t,.149+.006*t-.002*s*s])
+  for(const [a,b,h1,h2,m] of [[.012,.015,.002,.009,iron],[.015,.044,.009,.007,steel],[.044,.047,.007,.0015,iron],[.047,.049,.0015,.001,burn]]){
+   grid(g,m,5,48,(s,t)=>spine(lerp(a,b,s),t,lerp(h1,h2,s)))
+  }
+  for(let j=0;j<3;j++){
+   const angle=j===0?.72:j===1?1.4:2.48
+   grid(g,burn,2,31,(s,t)=>dome(angle+.015*s+.084*t,.012+1.16*t,.0006))
+   grid(g,steel,2,31,(s,t)=>dome(angle+.016+.006*s+.084*t,.012+1.16*t,.0008))
+  }
+  for(let j=0;j<3;j++){
+   grid(g,j===1?burn:steel,36,1,(s,t)=>dome(s*PI,.22+j*.313+.009*t,.00079))
+  }
+  // The flanking fins grow directly out of a machined socket on each rail.
+  for(let j=0;j<2;j++){
+   const z=.071-j*.112,y=.152+j*.012
+   const pts=[[.067,y,z],[.09,y+.018,z+.002],[.114,y+.03,z+.002],[.134,y+.046,z-.002],[.146,y+.071,z-.012]]
+   sweep(g,burn,pts,[.019,.017,.013,.008,.0001],8,.72)
+   sweep(g,steel,pts.slice(0,2),[.022,.021,.019],8,.8)
+   sweep(g,armor,pts.slice(0,3),[.019,.0175,.0133],8,.74)
+  }
+  const angle=s=>1.47*s
+  const lower=s=>s<.166?.031-.019*s/.166:.012+.031*Math.min(1,(s-.166)/.77)
+  const upper=s=>.051+.007*s
+  const rim=(s,y,d=0)=>[(.135+d)*Math.sin(angle(s)),y,(.158+d)*Math.cos(angle(s))]
+  grid(g,optic,36,7,(s,t)=>rim(s,lerp(lower(s)-.006,upper(s)+.002,t),-.001))
+  grid(g,iron,36,2,(s,t)=>rim(s,upper(s)+.002*t,.004))
+  grid(g,steel,36,3,(s,t)=>rim(s,upper(s)+.002+.011*t,.004-.002*t))
+  grid(g,armor,36,3,(s,t)=>rim(s,upper(s)+.013+.008*t,.002-.009*t))
+  const brow=(s,t)=>rim(s,.061+.011*s+t*(.01+.048*smooth(s,.61,.72)-.014*smooth(s,.865,.97)),.004-t*.005)
+  grid(g,armor,36,4,(s,t)=>brow(s,t))
+  grid(g,steel,36,3,(s,t)=>{
+   const [x,y,z]=brow(s,1)
+   return [(1-.083*t)*x,y+.001*t,(1-.103*t)*z]
+  })
+  pipe(g,iron,Array.from({length:37},(_,i)=>brow(i/36,1)),.00153)
+  // A tight black channel separates the two chamfers down the centre.
+  const chin=u=>-.147+.019*smooth(u,.068,.105)+.059*u**1.43
+  grid(g,optic,8,12,(s,t)=>[s*.012,-.141+t*.157,.157+t*.004-.001*s])
   const face=(u,t,d=0)=>{
-   const a=1.49*(.071+u*.929),y=chin(u)*(1-t)+lower(u)*t
-   const trough=.026*Math.sin(PI*u)**1.25*Math.sin(PI*t**1.55)**.68
-   const r=.135-.011*(1-t)+d-trough
-   return [r*Math.sin(a)+.003*(1-u),y,(r+.023)*Math.cos(a)+.004+.007*t-.018*Math.sin(PI*u)*(1-t)]
+   const s=.058+u*.942,top=lower(s)
+   const a=angle(s),y=lerp(chin(u),top,t)
+   const recess=.026*Math.sin(PI*u)**1.25*(.3+.69*Math.sin(PI*t**1.55))
+   const r=.133-.012*(1-t)+d-recess
+   return [(r+.003)*Math.sin(a),y,(r+.024)*Math.cos(a)+.011-.018*Math.sin(PI*u)*(1-t)]
   }
-  grid(g,burn,48,18,(u,t)=>face(u,t))
-  grid(g,burn,3,22,(s,t)=>{
-   const [x,y,z]=face(0,t,.004)
-   return [x-.0014*(1-s),y,z-.012*(1-s)]
+  const ridge=t=>.086+.077*t+.754*t**5.9
+  function strip(m,l,r,d1,d2,n=21){
+   grid(g,m,8,n,(s,t)=>face(lerp(l(t),r(t),s),t,lerp(d1,d2,s)))
+  }
+  grid(g,burn,36,21,(u,t)=>face(u,t))
+  strip(iron,()=>0,()=>.012,.001,.008)
+  strip(steel,()=>.012,ridge,.008,.006)
+  strip(iron,t=>ridge(t)-.012,ridge,.0065,.0068)
+  strip(burn,ridge,t=>ridge(t)+.039,.006,0)
+  const cheek=t=>.182+.667*t*t
+  strip(armor,cheek,()=>1,.0018,.003)
+  strip(steel,cheek,t=>cheek(t)+.017,.002,.003)
+  grid(g,iron,37,2,(u,t)=>face(u,.986+.014*t,.0072))
+  grid(g,steel,36,3,(u,t)=>face(u,.041*t,.006))
+  // Chevron spanning the upper end of the centre vent.
+  grid(g,steel,12,4,(s,t)=>{
+   const u=s*.061,l=.013-s*.009
+   return [.012*s,lerp(l,lower(u),t),.17-.001*s]
   })
-  const strip=(m,l,r,d,n=18)=>grid(g,m,12,n,(s,t)=>face(l(t)*(1-s)+r(t)*s,t,d))
-  const ridge=t=>.091+.077*t+.658*t**6.4
-  strip(armor,()=>0,ridge,.0036)
-  strip(iron,t=>ridge(t)-.012,ridge,.0044,32)
-  strip(iron,()=>0,()=>.012,.0046)
-  strip(armor,t=>.24+.56*t**1.95,()=>1,.001)
-  strip(iron,t=>.24+.56*t**1.95,t=>.247+.56*t**1.95,.0019)
-  grid(g,iron,48,2,(u,t)=>face(u,1-.016*(1-t),.0046))
-  grid(g,iron,48,2,(u,t)=>face(u,.021*t,.0025))
-  for(let j=0;j<3;j++){
-   const u=.829+.056*j
-   grid(g,inner,2,16,(s,t)=>face(u+s*.014,.16+.46*t,.002))
-  }
-  const ear=group(g,.124,.007,-.01);ear.rotation.y=PI/2
-  shell(ear,burn,0,-.012,.006,.08,.19,.014,.009)
-  shell(ear,iron,0,-.014,.014,.064,.181,.009,.009)
-  shell(ear,armor,0,-.02,.02,.061,.166,.006,.005)
-  for(let i=0;i<6;i++)box(ear,black,0,-.058-i*.006,.024,.043,.003,.002)
-  for(let [d,r,m] of [[.022,.044,burn],[.027,.041,iron],[.03,.038,armor],[.034,.033,burn],[.037,.03,iron]])tube(ear,m,0,.028,d,.007,r,r,'z',40)
-  for(let i=0;i<6;i++)rivet(ear,Math.cos(i*PI/3)*.035,.028+Math.sin(i*PI/3)*.035,.032,.0028)
-  const path=new T.CatmullRomCurve3([[.157,.038,-.021],[.186,.009,.018],[.197,-.044,.087],[.176,-.079,.142],[.13,-.087,.18],[.086,-.069,.193],[.062,-.035+side*.003,.186]].map(a=>V(...a)))
-  const basis=path.computeFrenetFrames(152,false),centers=path.getSpacedPoints(152)
-  grid(g,ivory,32,152,(s,v,i,j)=>{
-   const a=2*PI*s,ring=2*PI*(v*32-v*v*4+.17*Math.sin(a+v*13)+.05*Math.sin(5*a))
-   const r=.0298*(1-v**1.86)**.86*(1+.048*Math.cos(ring)+.021*Math.sin(11*a+2*v+side)+.017*Math.cos(4*ring+.8*side))
-   return centers[j].clone().addScaledVector(basis.normals[j],r*Math.cos(a)).addScaledVector(basis.binormals[j],r*Math.sin(a)).toArray()
+  pipe(g,steel,[[0,.011,.17],[.012,.002,.17],[.012,-.14,.164]],.0016)
+  const ear=group(g,.122,.002,-.01);ear.rotation.y=PI/2
+  shell(ear,burn,0,-.012,.006,.076,.181,.012,.009)
+  shell(ear,steel,0,-.012,.012,.07,.175,.006,.005)
+  shell(ear,armor,0,-.014,.016,.063,.17,.006,.006)
+  for(let i=0;i<5;i++)box(ear,black,0,-.054-i*.007,.021,.041,.004,.003)
+  for(const [d,r,m] of [[.022,.04,burn],[.028,.038,iron],[.031,.034,armor]])tube(ear,m,0,.043,d,.007,r,r,'z',20)
+  // Bone sweeps down, then back up and inward in front of the mandibles.
+  const path=new T.CatmullRomCurve3([[.143,.074,-.006],[.16,.029,.032],[.181,-.026,.08],[.188,-.062,.131],[.167,-.095,.167],[.129,-.105,.187],[.091,-.091,.194],[.066,-.058+side*.003,.194]].map(a=>V(...a)))
+  const basis=path.computeFrenetFrames(116,false),centers=path.getSpacedPoints(116)
+  grid(g,ivory,20,116,(s,t,i,j)=>{
+   const a=2*PI*s,rings=2*PI*(t*32-t*t*4+.17*Math.sin(a+t*13)+.05*Math.sin(5*a))
+   const r=.029*(1-t**1.77)**.782*(1+.036*Math.cos(rings)+.031*Math.sin(7*a+2*t+side))
+   return centers[j].clone().addScaledVector(basis.normals[j],r*Math.cos(a)).addScaledVector(basis.binormals[j],.94*r*Math.sin(a)).toArray()
   })
-  const spur=[[.066,.174,.041],[.091,.18,.054],[.117,.195,.061],[.134,.224,.058],[.138,.241,.051]]
-  sweep(g,burn,spur,[.03,.024,.017,.008,0],24,1,4)
-  sweep(g,armor,spur.slice(0,2),[.031,.027,.0248],24)
-  for(let j=0;j<3;j++){
-   const a=1.9+.097*j
-   pipe(g,burn,[dome(a,.05,.001),dome(a,.32,.001),dome(a,.67,.001)],.0017)
-  }
-  pipe(g,iron,[dome(.98,.01,.0003),dome(.98,.36,.0004),dome(.98,.72,.0004),dome(.98,1.08,.0004),dome(.98,1.37,.0004)],.00089)
   for(let j=0;j<5;j++){
    const a=1.99+j*.159
    const v=group(g,.128*Math.sin(a),-.011,.124*Math.cos(a));v.rotation.y=a
@@ -125,51 +152,62 @@ function helmet(p){
  shell(p,armor,0,-.006,-.143,.089,.129,.004,.007)
  shell(p,inner,0,-.006,-.146,.067,.119,.004,.005)
  for(let j=0;j<10;j++)box(p,j===0?gold:armor,0,.045-.011*j,-.151,.062,.005,.009).rotation.x=.43
- for(let k of [-1,1])for(let j of [0,1])tube(p,iron,.038*k,.044-j*.101,-.147,.004,.003,.003,'z',6)
- // Interrupted scratches cut across the brow band, with brighter exposed metal
- // along the outer lip than in the recess above the visor.
- for(let j=0;j<83;j++){
-  const a=-1.45+2.9*((j*.61803)%1),b=.007+.026*((j*.32322)%1)
-  grid(p,j%5?iron:burn,5,1,(s,t)=>{
-   const angle=a+s*b
-   return [.13645*Math.sin(angle),.056+.0013*(j%5)+.001*Math.sin(j)*s+.00084*t*(1.13-s),.1567*Math.cos(angle)]
-  })
- }
- for(let j=0;j<12;j++){
-  const a=.44*Math.sin(1.6*j)+.18,d=.26+.59*((j*.915)%1)
-  grid(p,j%3?iron:burn,8,1,(s,t)=>dome(a+s*(.048+.09*Math.sin(j)),d+.037*s*Math.sin(j*9.1)+t*.004*(1-s),.00027))
+ for(let j=0;j<18;j++){
+  const a=.67*Math.sin(1.6*j)+.18,d=.18+.69*((j*.915)%1)
+  grid(p,j%3?iron:burn,8,1,(s,t)=>dome(a+s*(.048+.09*Math.sin(j)),d+.037*s*Math.sin(j*9.1)+t*.004*(1-s),.00048))
  }
  batch(p)
 }
 function chest(p){
- loft(p,suit,[[-.055,.154,.112],[.098,.172,.122],[.242,.188,.139],[.399,.237,.149],[.5,.244,.133],[.548,.216,.106],[.606,.104,.089],[.656,.08,.082]],48,PI,0,.017)
- for(let i=0;i<8;i++)tube(p,i%2?black:suit,0,.61+i*.009,0,.012,.093-i*.001,.094-i*.001,'y',36)
- for(let j=0;j<4;j++)loft(p,j===3?armor:black,[[.118+j*.027,.174+j*.004,.136],[.141+j*.027,.183+j*.004,.139]],42)
+ loft(p,suit,[[-.048,.158,.117],[.115,.172,.125],[.247,.181,.128],[.385,.222,.135],[.498,.237,.125],[.556,.203,.105],[.61,.112,.089],[.642,.087,.08]],32,PI,0,.023)
+ loft(p,wrap,[[.535,.144,.139],[.591,.129,.122],[.63,.109,.107],[.669,.097,.103]],28)
+ // The breastplate wraps continuously from the sternum into the armpits.
+ const hull=(u,y,z=0)=>{
+  const a=u*1.33
+  const width=.19+.065*smooth(y,.142,.424)-.034*smooth(y,.479,.59)
+  const bulge=.159+.049*smooth(y,.122,.412)-.07*smooth(y,.457,.588)
+  return [width*Math.sin(a),y,bulge*Math.cos(a)+z]
+ }
+ const top=u=>.536+.056*smooth(u,0,.576)-.051*smooth(u,.597,1)
+ const ribs=(u,j)=>.364+.013*Math.cos(u*5.4)-.026*Math.sin(u*PI)+.037*u-j*.077
  pair(p,(g,k)=>{
-  const chest=group(g,0,0,.161)
-  chest.rotation.y=.396
-  for(let j=0;j<3;j++){
-   const w=.202+j*.011
-   plate(chest,armor,.003,.166+j*.056,-.012+j*.009,.024,[0,.008,.091,-.013,w,.051,w-.009,.109,.089,.069,0,.074],.006)
-  }
-  plate(chest,iron,0,0,.025,.03,[.023,.463,.058,.553,.192,.528,.234,.41,.205,.355,.117,.31,.052,.334,.022,.395],.007)
-  plate(chest,armor,0,0,.041,.021,[.027,.46,.06,.55,.19,.524,.228,.409,.2,.36,.117,.316,.056,.338,.025,.396],.006)
-  plate(chest,armor,0,0,.007,.029,[.011,.578,.072,.614,.2,.562,.208,.54,.047,.554,.014,.486],.005)
-  rivet(chest,.183,.501,.056);rivet(chest,.187,.368,.055)
-  if(k===-1){
-   plate(chest,iron,.102,.452,.061,.001,[-.051,.032,-.017,.018,.016,.034,.043,.019,.018,.024,-.007,.002,-.018,.008],.0002)
-   for(let j=0;j<4;j++)plate(chest,edge,.081+j*.014,.46,.059,.001,[-.003,.016,.008,.02,.004,-.01,.003,-.035,.001,-.012],.0005).rotation.z=j%2?.39:-.33
+  for(let j=0;j<4;j++){
+   const panel=(u,t,d=0)=>hull(u,lerp(ribs(u,j),j?ribs(u,j-1):top(u),t),.009-j*.002+.009*Math.sin(t*PI)+d)
+   grid(g,armor,36,14,(u,t)=>panel(u,t))
+   grid(g,burn,36,2,(u,t)=>panel(u,t*.031,.002))
+   grid(g,steel,36,2,(u,t)=>panel(u,.031+.009*t,.0011))
+   grid(g,inner,36,2,(u,t)=>panel(u,0,-.02+.02*t))
+   if(!j){
+    grid(g,steel,36,2,(u,t)=>panel(u,.976+.022*t,.001))
+    const seam=(s,t)=>panel(.73-.44*t+.008*s,t,.0018)
+    grid(g,burn,2,20,seam)
+    grid(g,inner,30,1,(u,t)=>panel(u,.531-.207*u+.006*t,.0014))
+    grid(g,steel,30,1,(u,t)=>panel(u,.538-.207*u+.006*t,.0014))
+    const bridge=group(g,.17,.563,.107);bridge.rotation.y=.56;bridge.rotation.x=-.63
+    shell(bridge,iron,0,.012,.003,.106,.085,.016,.008)
+    shell(bridge,armor,0,.012,.014,.091,.076,.012,.006)
+   }
   }
   const back=group(g,0,0,-.158);back.rotation.y=-.32
-  for(let j=0;j<4;j++)plate(back,armor,.005,.202+j*.078,.0,.034,[0,-.009,.209,.017,.214,.091,.03,.095],.007)
+  for(let j=0;j<4;j++)plate(back,armor,.005,.2+j*.078,0,.03,[0,-.009,.209,.017,.214,.091,.03,.095],.005)
+  for(let i=0;i<4;i++)loft(g,armor,[[.083+.048*i,.184+.006*i,.143],[.128+.048*i,.195+.007*i,.153]],24,1.42,1.52)
  })
- for(let [w,z,m] of [[.042,.215,iron],[.034,.221,edge],[.029,.224,inner],[.018,.227,steel],[.012,.23,black]]){
-  const h=w*1.74
-  plate(p,m,0,.437,z,.008,[-w*.56,h,w*.56,h,w,.62*h,w,-.51*h,.4*w,-h,-.4*w,-h,-w,-.51*h,-w,.62*h],.001)
+ // Off-white, hand-cut clan mark. All strokes lie on the curved plate.
+ const sign=group(p,-.116,.49,.197);sign.rotation.y=-.342;sign.rotation.x=-.41
+ for(let points of [
+  [-.04,.017,-.022,.004,-.029,.023],[-.031,.034,-.018,.026,-.004,.012,-.01,.009],
+  [-.014,.034,-.002,.038,-.007,.014,-.015,.014],[-.006,.007,.013,.039,.021,.041,.013,.026],
+  [.002,.005,.018,.021,.031,.022,.025,.008,.02,.017,.013,.011],
+  [.026,-.006,.036,.026,.04,.026,.034,.007],
+  [-.006,-.002,.004,.009,.002,-.002,-.006,-.045,-.009,-.021],
+  [-.015,-.018,-.01,-.009,-.014,-.04,-.017,-.045],
+  [-.02,.008,-.015,.003,-.021,-.014]
+ ])plate(sign,emblem,0,0,.001,.0004,points,0)
+ for(const [w,z,m] of [[.035,.219,burn],[.032,.223,iron],[.027,.228,steel],[.022,.232,iron],[.015,.234,burn],[.011,.236,steel]]){
+  const h=w*2.14
+  plate(p,m,0,.459,z,.005,[-w*.56,h,w*.56,h,w,.76*h,w,-.49*h,.32*w,-h,-.32*w,-h,-w,-.49*h,-w,.76*h],.0017)
  }
- // Weathered bandolier and buckles.
- // Curved leather sling with rolled edges, running stitch and two buckles
- const knots=[[-.17,.098,.097],[-.127,.182,.156],[-.034,.29,.215],[.048,.394,.232],[.126,.512,.18],[.169,.582,.104],[.17,.61,.012],[.15,.586,-.113]]
+ const knots=[[-.154,.053,.123],[-.112,.192,.158],[-.038,.297,.211],[.057,.408,.232],[.138,.522,.173],[.173,.59,.102],[.174,.611,.003],[.155,.583,-.114]]
  const belt=new T.CatmullRomCurve3(knots.map(v=>V(...v)))
  function stitch(u,t,d){
   const v=belt.getPoint(t),Tn=belt.getTangent(t)
@@ -180,12 +218,12 @@ function chest(p){
   grid(p,raw,9,52,(u,t)=>stitch((u-.5)*.068*k,t,k*.0065).toArray())
   const seam=k*.032
   pipe(p,raw,Array.from({length:24},(_,j)=>stitch(seam,j/23,0).toArray()),.0068)
-  for(let j=0;j<56;j++){
-   const t=.036+j*.012
-   pipe(p,skin,[stitch(k*.027,t,.0069).toArray(),stitch(k*.027,t+.007,.0069).toArray()],.00079)
+  for(let j=0;j<40;j++){
+   const t=.036+j*.016
+   sweep(p,skin,[stitch(k*.027,t,.0072).toArray(),stitch(k*.027,t+.007,.0072).toArray()],[.00079,.00071],5)
   }
  }
- for(let t of [.241,.613]){
+ for(let t of [.297,.625]){
   const a=group(p);a.position.copy(stitch(0,t,.005))
   const up=belt.getTangent(t),right=V(.81,-.58,0).projectOnPlane(up).normalize()
   a.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,up,right.clone().cross(up)))
@@ -193,85 +231,89 @@ function chest(p){
    shell(a,iron,0,k*.023,.006,.088,.009,.012,.002)
    shell(a,iron,k*.04,0,.006,.008,.046,.012,.002)
   }
-  shell(a,burn,0,0,.007,.08,.007,.013)
+  if(t<.4){
+   shell(a,steel,0,0,.008,.085,.056,.018,.003)
+   shell(a,raw,0,-.015,.02,.057,.024,.009)
+  }else shell(a,iron,0,0,.007,.08,.007,.013)
   for(let j=0;j<3;j++)rivet(a,0,-.044-j*.015,.004,.0031)
  }
  batch(p)
 }
 function belt(p){
  loft(p,suit,[[-.131,.14,.109],[-.046,.195,.137],[.083,.178,.139]],32)
- loft(p,raw,[[-.01,.207,.151],[.082,.204,.15]],40)
+ loft(p,raw,[[-.01,.207,.165],[.082,.204,.164]],40)
  plate(p,armor,0,-.072,.128,.031,[-.092,.087,.092,.087,.054,-.092,-.054,-.092],.008)
- for(let j=0;j<13;j++){
-  const a=j*2*PI/13,g=group(p,.203*Math.sin(a),.036,.155*Math.cos(a))
+ for(let j=0;j<10;j++){
+  const a=j*2*PI/10,g=group(p,.203*Math.sin(a),.036,.166*Math.cos(a))
   g.rotation.y=a
   if(!j){
-   shell(g,steel,0,0,.021,.118,.081,.023,.007)
-   shell(g,dark,0,0,.036,.104,.063,.009,.006)
-   box(g,gold,0,0,.043,.071,.006,.003)
+   plate(g,iron,0,0,.012,.016,[.018,.045,-.005,.045,-.04,.002,-.005,-.041,.018,-.041,-.019,.002],.002)
   }else{
-   shell(g,j%3?raw:black,0,-.01,.021,.084,.108,.049,.008)
-   shell(g,j%3?skin:dark,0,.009,.05,.079,.067,.012,.006)
-   rivet(g,0,-.012,.058,.008)
+   shell(g,raw,0,-.007,.025,.103,.124,.061,.013)
+   plate(g,skin,0,.017,.058,.011,[-.048,.047,.048,.047,.042,-.023,.023,-.036,-.023,-.036,-.042,-.023],.004)
+   shell(g,steel,0,-.017,.069,.013,.038,.008);rivet(g,0,-.025,.073,.004)
   }
  }
  batch(p)
 }
 function arm(a,b,k){
- loft(a,suit,[[-.36,.054,.06],[-.29,.076,.075],[-.19,.083,.091],[-.116,.094,.093],[.025,.083,.079],[.061,.029,.031]],32,PI,0,.028)
- // Bias-cut quilting on both sleeves
- grid(a,suit,96,38,(u,t)=>{
-  const v=PI*2*u,y=-.321+t*.21,r=.074+.025*t+.0034*Math.abs(Math.sin(10*v+13*t)*Math.sin(10*v-13*t))
-  return [r*Math.sin(v),y,(r+.007)*Math.cos(v)]
- })
- for(let j=0;j<3;j++)tube(a,burn,0,-.322+j*.01,0,.007,.081,.081,'y',32)
- const phase=k*1.53
- loft(a,iron,[[-.147,.131,.138],[-.137,.134,.141],[-.012,.116,.128],[.074,.084,.094],[.107,.039,.043],[.109,.004,.006]],40,1.99,phase)
- loft(a,armor,[[-.137,.136,.145],[-.054,.129,.137],[.036,.115,.121],[.087,.074,.082],[.105,.034,.04]],40,1.99,phase)
- loft(a,iron,[[-.001,.126,.137],[.007,.126,.136],[.065,.102,.115],[.106,.056,.069],[.112,.01,.015]],36,1.56,phase)
- loft(a,armor,[[.009,.129,.139],[.061,.113,.122],[.102,.074,.08],[.116,.036,.042],[.117,0,0]],36,1.52,phase)
- // Curved painted stripes hug the right pauldron.
- if(k<0)for(let j=0;j<2;j++)grid(a,paint,56,5,(s,t)=>{
-  let v=phase+(s-.5)*2.68,y=-.096+j*.024+.012*t
-  let u=(y+.137)/.083
-  return [(.1369-.007*u)*Math.sin(v),y,(.146-.008*u)*Math.cos(v)]
- })
- for(let [y,r,d,mat] of [[-.142,.135,.144,iron],[-.133,.136,.145,burn],[.001,.127,.136,iron],[.01,.129,.14,burn]]){
-  const seq=Array.from({length:28},(_,i)=>{const a=phase+(i/27-.5)*(y<0?3.94:3.05);return [r*Math.sin(a),y,d*Math.cos(a)]})
-  pipe(a,mat,seq,.0034)
+ loft(a,suit,[[-.36,.054,.06],[-.315,.07,.073],[-.23,.073,.079],[-.15,.076,.079],[-.04,.078,.08],[.048,.068,.064],[.081,.041,.039]],26,PI,0,.028)
+ for(let j=0;j<3;j++)loft(a,wrap,[[-.295-.018*j,.072,.074],[-.283-.018*j,.075,.077],[-.274-.018*j,.068,.071]],28,PI,0,.028)
+ // Distinct asymmetrical bells. Only the right one covers the biceps.
+ const phase=k*PI*.5
+ const sleeve=(s,t)=>{
+  const v=(s-.5)*2*PI,r=.098-.012*t+.004*Math.cos(t*PI*2)
+  return [r*Math.sin(v),-.232+.241*t-.009*Math.cos(v)*k,(r+.006)*Math.cos(v)]
  }
- for(let side of [-1,1]){
-  const v=phase+side*1.58,trim=group(a,.132*Math.sin(v),-.071,.141*Math.cos(v));trim.rotation.y=v
-  for(let i of [-1,1])rivet(trim,0,i*.041,.002,.0042)
+ grid(a,mail,64,16,sleeve)
+ pipe(a,burn,Array.from({length:33},(_,i)=>sleeve(i/32,0)),.0041)
+ const apron=k<0
+ function bell(s,t,d=0){
+  const v=(s-.5)*2,side=Math.abs(v)
+  const foot=(apron?-.139:-.038)+.031*side*side
+  const f=(t*PI*.493)
+  const r=(apron?.13:.129)*Math.cos(f)+d+.006*(1-t)**7
+  const angle=phase+v*(apron?1.28+.75*smooth(t,.27,.611):1.84)
+  const y=foot+(.122-foot)*Math.sin(f)
+  return [r*Math.sin(angle)+k*.012*t,y,(r+.008*(1-t))*Math.cos(angle)]
  }
- for(let j=0;j<76;j++){
-  const r=(j*.618034)%1,d=(j*.43032)%1
-  const v=phase+(r-.5)*3.24,y=-.134+.082*d*d
-  grid(a,j%4?iron:burn,5,1,(s,t)=>{
-   const h=y+.007*s*Math.sin(j*2.19)+.0011*t*(1.1-s)
-   const q=(h+.137)/.083,angle=v+(.082+.056*Math.sin(4*j))*s
-   return [(.1372-.007*q)*Math.sin(angle),h,(.14631-.008*q)*Math.cos(angle)]
-  })
+ grid(a,armor,32,17,(s,t)=>bell(s,t))
+ const cord=(fn,r,m,n=22)=>pipe(a,m,Array.from({length:n+1},(_,i)=>fn(i/n)),r)
+ cord(s=>bell(s,0),.0063,iron)
+ for(let s of [0,1]){
+  cord(t=>bell(s,t),.007,iron)
+  cord(t=>bell(s?.982:.018,t,.0004),.0021,burn)
  }
- const aGroup=a
- for(let j=0;j<15;j++){
-  const a=phase-.74+.098*j,y=-.125+.016*Math.sin(4.6*j)
-  const m=box(aGroup,j%3?steel:black,.136*Math.sin(a),y,.145*Math.cos(a),.001+(j%4)*.0006,.005+.015*((j*7)%5)/5,.0013)
-  m.rotation.set(0,a,k*.44,'YXZ')
+ if(apron){
+  for(let i=0;i<2;i++)grid(a,paint,32,3,(s,t)=>bell(.13+s*.74,.115+i*.051+.023*t,.00164))
+  cord(s=>bell(s,.266,.002),.0046,steel)
+  grid(a,steel,32,3,(s,t)=>bell(s,.264+t*.025,.0036))
  }
- soft(b,black,0,0,0,.07,.073,.075)
- loft(b,suit,[[-.295,.041,.044],[-.226,.052,.056],[-.065,.075,.08],[.012,.065,.065]])
- loft(b,armor,[[-.263,.061,.057],[-.048,.082,.083],[-.038,.08,.08]])
- for(let [y,r,m] of [[-.257,.063,gold],[-.235,.063,iron],[-.068,.083,iron],[-.045,.086,black]])tube(b,m,0,y,0,.011,r,r,'y',36)
- const s=group(b,.066*k,-.144,.002);s.rotation.y=k*1.47
- shell(s,dark,0,0,.004,.081,.166,.03,.01)
- shell(s,steel,0,.005,.026,.059,.122,.011,.005)
- shell(s,black,0,.006,.033,.05,.104,.007,.003)
- for(let j=0;j<6;j++)box(s,j>3?gold:j===0?blue:dark,0,-.034+.015*j,.038,.036,.007,.002)
- for(let j of [-1,1]){
-  tube(s,iron,j*.042,0,.017,.182,.012,.016,'y')
-  tube(s,black,j*.042,-.091,.017,.007,.009,.008,'y')
+ for(let j=0;j<42;j++){
+  const start=.042+(j*.618034)% .82,y=.023+.68*((j*.21871)%1)**2
+  grid(a,j%4?steel:burn,5,1,(s,t)=>bell(start+s*.065,y+.022*s*Math.sin(j*2.19)+.0038*t*(1.1-s),.0024))
  }
+ soft(b,suit,0,0,0,.073,.075,.077)
+ loft(b,suit,[[-.292,.045,.045],[-.226,.052,.055],[-.073,.075,.08],[.012,.069,.071]])
+ // The gauntlet sweeps up to the outer elbow, with rolled metal edging.
+ function cuff(s,t,d=0){
+  const v=(s-.5)*PI*2,edge=Math.cos(v)
+  const y=lerp(-.253-.017*Math.cos(v*2),-.065+.052*edge+.021*edge**4,t)
+  const r=.061+.02*t+.01*t**4+.004*(1.-t)**6+d
+  return [k*.005*t+r*Math.sin(v+phase),y,r*Math.cos(v+phase)]
+ }
+ grid(b,armor,44,12,(s,t)=>cuff(s,t))
+ grid(b,burn,44,12,(s,t)=>cuff(1-s,t,-.003))
+ const lip=(fn,r,m)=>pipe(b,m,Array.from({length:33},(_,i)=>fn(i/32)),r)
+ for(let t of [0,1])lip(s=>cuff(s,t,.001),.0053,iron)
+ for(let side of [-1,1])lip(t=>cuff(.5+side*(.169+.167*t*t),t,.001),.0028,steel)
+ const s=group(b,.076*k,-.143,.001);s.rotation.y=k*PI/2;s.rotation.x=-.181*k
+ shell(s,burn,0,-.004,.005,.065,.213,.023,.008)
+ shell(s,steel,0,.039,.024,.045,.113,.015,.007)
+ shell(s,iron,0,-.06,.024,.058,.069,.02,.007)
+ shell(s,armor,0,-.056,.038,.036,.045,.009)
+ for(let i=0;i<5;i++)box(s,i===1?blue:burn,0,.014+i*.013,.033,.036,.004,.002)
+ plate(s,gold,0,-.128,.009,.013,[-.019,.031,.021,.031,.018,-.026,0,-.044,-.016,-.032])
  batch(a);batch(b)
 }
 // A continuous leather silhouette, shaped fingertips and separate raised seams.
@@ -293,10 +335,26 @@ function glove(p,k){
 function leg(a,b,f,k){
  loft(a,suit,[[-.483,.068,.071],[-.417,.082,.083],[-.32,.092,.109],[-.195,.113,.119],[-.086,.119,.121],[.015,.1,.102],[.064,.033,.03]],32,PI,0,.034)
  for(let j=0;j<5;j++)tube(a,black,0,-.465+j*.016,0,.012,.081+j*.002,.087+j*.002,'y')
- const thigh=group(a);thigh.rotation.y=k*.39
+ {
+  const g=group(a);g.scale.x=k
+  const skirt=(u,t)=>{
+   const h=1-t,angle=-.103+u*2.164+h*.31,r=.132+h*.057
+   return [r*Math.sin(angle),.064-(.316-.089*u)*h-.026*Math.sin(PI*u),(.152+.027*h)*Math.cos(angle)]
+  }
+  grid(g,raw,21,15,skirt)
+  grid(g,burn,21,15,(u,t)=>{const [x,y,z]=skirt(1-u,t);return [.976*x,y,.975*z]})
+  for(let x of [0,.08,.99])pipe(g,x===.08?skin:burn,Array.from({length:15},(_,j)=>skirt(x,j/14)),x===.08?.0027:.005)
+  pipe(g,burn,Array.from({length:25},(_,j)=>skirt(j/24,0)),.006)
+  grid(g,burn,16,6,(u,t)=>{
+   const [x,y,z]=skirt(u,t*.42)
+   return [x+.0012,y,z+.002]
+  })
+
+ }
+ const thigh=group(a,0,-.081,-.014);thigh.rotation.y=k*.39;thigh.scale.y=.771
  plate(thigh,iron,0,-.252,.099,.02,[-.068,.108,-.023,.15,.064,.126,.089,.063,.071,-.089,.023,-.131,-.062,-.119],.006)
  plate(thigh,armor,0,-.251,.113,.011,[-.063,.098,-.022,.144,.058,.119,.081,.058,.064,-.081,.018,-.124,-.057,-.109],.004)
- const bag=group(a,.119*k,-.201,.003);bag.rotation.y=k*1.575
+ const bag=group(a,.11*k,-.234,.003);bag.rotation.y=k*1.575;bag.scale.set(.88,.68,.66)
  shell(bag,raw,0,0,.017,.119,.251,.061,.018)
  shell(bag,black,0,.013,.051,.094,.172,.016,.014)
  for(let j of [-1,1])shell(bag,skin,0,.088*j,.059,.123,.024,.014)
@@ -324,9 +382,9 @@ function mantle(p){
    const wave=Math.sin(stride-v*3.63),eddy=Math.sin(4.5*t-v*6+u*2)
    const ripple=.60*Math.sin(26*u+1.6*v*wave+1.24*Math.sin(6*v+u*5+motion*wave))+.39*Math.sin(46*u+v*4.3+1.5*Math.sin(8*u))+.13*Math.sin(92*u+v*eddy)
    const hem=(.044*Math.sin(45*u)+.021*Math.sin(91*u)+.019*Math.cos(217*u)+.008*Math.sin(411*u))*v**9
-   const x=.061+u*(.394+.436*v)+.077*v+.076*v*wave*motion+.022*Math.sin(v*7+u*3+t*2.3)*v
-   const y=.601-.031*u-v*(1.139-.39*u+.041*Math.sin(20*u))+hem
-   const z=-.185-.115*Math.sin(v*PI)-v*v*(.209+.227*motion)-(.011+.039*v)*ripple-.027*Math.sin(16*u-v*2)+(.014+.057*motion)*v*eddy
+   const x=.022+u*(.221+.616*v+.139*smooth(v,0,.4))+.077*v+.076*v*wave*motion+.022*Math.sin(v*7+u*3+t*2.3)*v
+   const y=.561-.018*u-v*(1.139-.39*u+.041*Math.sin(20*u))+hem
+   const z=-.194+.066*u*u-.024*smooth(v,0,.15)-.112*Math.sin(v*PI)-v*v*(.209+.227*motion)-(.004+.046*v)*ripple-.027*Math.sin(16*u-v*2)*smooth(v,0,.21)+(.014+.057*motion)*v*eddy
    pos.setXYZ(j*(w+1)+i,x,y,z)
   }
   pos.needsUpdate=true;geo.computeVertexNormals()
@@ -334,26 +392,24 @@ function mantle(p){
 }
 const clamp=T.MathUtils.clamp,lerp=T.MathUtils.lerp,smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
 export function hunter(){
- const root=group(),hips=group(root),trunk=group(hips),head=group(trunk,0,.741,.029)
- helmet(head);head.scale.setScalar(.986)
+ const root=group(),hips=group(root),trunk=group(hips),head=group(trunk,0,.748,.024)
+ helmet(head);head.scale.setScalar(.976)
  const cuirass=group(trunk),waist=group(hips)
  chest(cuirass);belt(waist)
  const scarf=group(trunk)
- // Loosely wrapped neck guard with overlapping hems
- for(let j=0;j<6;j++){
-  grid(scarf,j<3?cloak:wrap,88,14,(u,t)=>{
-   const a=2*PI*u,r=.196-j*.014+.013*Math.sin(PI*t)+.006*Math.cos(9*a+j*.63)+.002*Math.sin(15*a+2*t)
-   const y=.548+.016*j+.041*t+.014*Math.sin(a*3+j*.43)-.043*Math.cos(a-.4)+.006*Math.sin(6*a+2*t+.5*j)+.028*Math.max(0,Math.cos(a))
-   return [r*1.096*Math.sin(a),y,r*Math.cos(a)-.024-.038*Math.max(0,Math.cos(a))]
-  })
- }
+ for(let j=0;j<3;j++)loft(scarf,wrap,[[.578+j*.016,.131,.121],[.595+j*.016,.127,.124],[.599+j*.016,.112,.115]],34,PI,0,.036)
+ // The cloth is tucked under the collar and fastened to the backplate.
+ for(let j=0;j<3;j++)grid(scarf,cloak,36,8,(s,t)=>{
+  const a=PI+(s-.5)*2.69,r=.202-.024*j-.02*t+.014*Math.sin(t*PI)
+  return [r*Math.sin(a),.521+.029*j+t*.047+.037*Math.sin(a)**2,r*Math.cos(a)-.028]
+ })
  batch(scarf)
  const cape=mantle(trunk)
  const limbs=[]
  for(let k of [-1,1]){
   const upper=group(),lower=group(),hand=group()
   arm(upper,lower,k);glove(hand,k)
-  trunk.add(upper);upper.position.set(.244*k,.493,.002)
+  trunk.add(upper);upper.position.set(.251*k,.493,.002)
   upper.add(lower);lower.position.y=-.327
   lower.add(hand);hand.position.y=-.289
   const femur=group(),shin=group(),foot=group()
@@ -361,17 +417,24 @@ export function hunter(){
   shin.position.y=-.462;foot.position.y=-.447
   limbs.push({upper,lower,hand,femur,shin,foot,k})
  }
- prepare(root)
+ ink(root,new Map([
+  [armor,[0x33353e,.61]],[iron,[0xa6a6ae,.82]],[steel,[0x555a65,.6]],[edge,[0xd3d7db,.64]],
+  [burn,[0x1d1f28,.31]],[black,[0x1d1e2b,.26]],[ivory,[0xbfa988,.19,1,3.4]],
+  [mail,[0x74747b,.23,2]],[raw,[0x653f35,.12,3,3]],[skin,[0x85584b,.15,3,3]],
+  [optic,[0x050a14,0,5]],[emblem,[0xe0e3dc,0,6,5]],[paint,[0x6def51,0,6,7]],
+  [suit,[0x23202e,.04]],[wrap,[0x292333,.046]],[cloak,[0x301e26,.062,4]],[inner,[0x090c1c,.09]]
+ ]))
  // Each foot stays on its world-space support point while the other swings.
  // Solve the two leg links in the sagittal plane, then level the sole.
- function pose(t,step=0,motion=0,look=0,display=false){
+ let action=null
+ function pose(t,step=0,motion=0,look=0,display=false,poseTime=-1){
   const stride=step*PI,turn=Math.cos(stride)*motion,sway=Math.sin(stride)*motion
   const breath=Math.sin(t*2.29)
   const hipH=.956+.035*motion*Math.sin(stride)**2+.0018*breath
   hips.position.set(-.032*sway,hipH,0)
   hips.rotation.y=.092*turn
   trunk.rotation.set(.022+motion*.066+breath*.005,-.212*turn+.16*look,.031*sway)
-  head.rotation.set(-.043+.024*Math.sin(stride*2)*motion+.005*breath,-.48*look+.072*turn,.018*sway)
+  head.rotation.set(.035+.024*Math.sin(stride*2)*motion+.005*breath,-.48*look+.072*turn,.018*sway)
   cape(t,stride,motion)
   for(let {upper,lower,hand,femur,shin,foot,k} of limbs){
    const q=(step+(k===1?0:1))%2
@@ -386,13 +449,22 @@ export function hunter(){
    femur.rotation.set(thigh,0,k*(.055-.041*motion)+.035*sway,'ZXY')
    shin.rotation.x=knee
    foot.rotation.set(-thigh-knee+motion*(.54*Math.sin(2*PI*air)*lift-.055*lift),k*.093,-k*.04)
-   upper.rotation.set(.068+.32*k*turn,.031*k,k*((display?.196:.146)+motion*.034),'ZXY')
-   lower.rotation.set(-.228-.144*motion+.128*k*sway,0,-.053*k)
+   upper.rotation.set(.068+.32*k*turn,.031*k,k*((display?.156:.146)+motion*.034),'ZXY')
+   lower.rotation.set(-.215-.16*motion+.128*k*sway,0,-.053*k)
    hand.rotation.set(-.013+.098*k*sway,.18*k,.032*k)
+  }
+  if(display&&poseTime>=0){
+   if(!action)action=readyStance(trunk)
+   action.weapon.visible=true
+   for(const l of limbs)l.hand.visible=false
+   action.aim(limbs,head,t,smooth(poseTime,0,.69))
+  }else if(action){
+   action.weapon.visible=false
+   for(const l of limbs)l.hand.visible=true
   }
  }
  pose(0)
- return {root,pose}
+ return {root,pose,soles:limbs.map(l=>l.foot)}
 }
 // Anatomical wrap in weapon space. The index finger leaves the other three
 // and the leather creases along a continuous arc around each knuckle.
