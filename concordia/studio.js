@@ -1,6 +1,7 @@
+import {cineLens} from './lens.js?v=7'
 import * as T from './three.js'
-import {entry,panels,beam,footsteps} from './cabin.js?v=6'
-import {firingHand} from './armor.js?v=6'
+import {entry,panels,beam,footsteps} from './cabin.js?v=7'
+import {firingHand} from './armor.js?v=7'
 import {batch,group,box,mesh,tube,light,build,PI,dark,black,steel,edge,grip,gold,red,blue,white,glow} from './models.js?v=6'
 const renderer=(()=>{try{return new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return null}})()
 const stage=$('#stage'),info=$('#toolbox'),labels=$('#labels')
@@ -12,7 +13,7 @@ function film(onTime,onFinish,onFallback,prime){
  const v=document.createElement('video')
  if(!v.canPlayType('video/webm; codecs="vp9"')||navigator.connection?.saveData)return
  const portrait=innerWidth<innerHeight
- v.src=portrait?'arrival-m.webm':'arrival-d.webm'
+ v.src=portrait?'arrival-m.webm?v=7':'arrival-d.webm?v=7'
  v.muted=true;v.playsInline=true;v.disablePictureInPicture=true
  v.setAttribute('aria-hidden','true')
  v.className='tracking'
@@ -60,7 +61,7 @@ function fallback(){
  $('#kit').hidden=true;$('#fx').hidden=true
  $('#skip').hidden=true
  if(location.hash==='#armor'){
-  info.innerHTML='<img class="still" alt="Доспех Мериила" src="schema.webp"><h2>Доспех Мериила</h2><small>Для вращения нужен WebGL. Открыта схема.</small>'
+  info.innerHTML='<img class="still" alt="Доспех Мериила" src="hunter.webp"><h2>Доспех Мериила</h2><small>Для вращения нужен WebGL. Показан кадр из 3D-сцены.</small>'
   return
  }
  const showRack=()=>{
@@ -87,10 +88,25 @@ function start(){
  const gl=renderer.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info')
  const software=dbg&&/swiftshader|llvmpipe/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
  renderer.shadowMap.enabled=!software
- renderer.shadowMap.type=T.PCFShadowMap
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ const lens=software?null:cineLens(renderer)
  const sun=scene.children.find(o=>o.isDirectionalLight)
+ const original=scene.children.filter(l=>l.isLight).map(l=>[l,l.color.clone(),l.intensity,l.position.clone()])
+ function relight(mode){
+  let i=0
+  const set=mode==='armor'?[[0x9cc8ee,.43],[0xbdddff,3.8],[0xff9d6a,7],[0xaddaef,.39]]:mode==='walk'?[[0x91bfe1,.77],[0xffdbb7,1.75],[0x7fc6ff,4.9],[0x97c6f6,1]]:null
+  for(let [l,c,int,p] of original){
+   if(set){l.color.setHex(set[i][0]);l.intensity=set[i][1]}
+   else{l.color.copy(c);l.intensity=int}
+   if(l!==sun)l.position.copy(p)
+   i++
+  }
+  renderer.toneMapping=set?T.ACESFilmicToneMapping:T.NoToneMapping
+  renderer.toneMappingExposure=mode==='armor'?1.08:.94
+ }
  const mist=new T.FogExp2(0x101923,.02)
  
+ let angleGoal=null,mountain=true
  let animT=0,slow=false,focus=.95,focusGoal=.95,returnRack=false
  const rack=group(scene),range=group(scene),holder=group(scene),cabin=entry(scene,cam,stage)
  cabin.reset()
@@ -241,10 +257,13 @@ function start(){
  $('#replay').hidden=m!=='rack'||reduced
  launch=m==='inspect'&&mode==='rack'&&!reduced
  scene.fog=null
+ backLight.color.setHex(0xffbd78)
  taskLight.position.set(-.76,1.68,3.1)
- taskLight.intensity=m==='rack'?21:m==='armor'?17:m==='inspect'?11:0
+ taskLight.intensity=m==='rack'?21:m==='armor'?2.9:m==='inspect'?11:0
  rack.position.set(0,0,0)
  const resizeAfterMove=mode==='walk'||m==='walk'
+ angleGoal=null
+ $('#studioLight').hidden=m!=='armor'
  mode=m;sun.castShadow=!software&&['walk','armor'].includes(m);$('#kit').hidden=!['rack','inspect'].includes(m);if(resizeAfterMove)size();dirty=true;t0=now();drag=null;backLight.intensity=0;auto=false;vx=vy=0
  $('#room').dataset.mode=m
  for(let gun of wallGuns)gun.visible=true
@@ -255,7 +274,9 @@ function start(){
  labels.innerHTML='';info.innerHTML=''
  rack.visible=['walk','rack'].includes(m);range.visible=m==='range'
  holder.visible=['inspect','range'].includes(m)
+ if(m!=='walk')lens?.dispose()
  cabin.reset()
+ relight(m)
  if(m==='walk'){
   roomStarted=false
   if(software||slow||matchMedia('(pointer:coarse)').matches){
@@ -273,11 +294,13 @@ function start(){
  scene.background=['inspect','armor'].includes(m)?null:new T.Color(0x080c11)
  if(m==='walk')info.innerHTML='<span class="mando">ALIIT FETT</span><h2>Ледяной ветер</h2><small>Оружейная палуба</small>'
  if(m==='armor'){
-  goal=zoom=1;focus=focusGoal=.95;yaw=-.28;pitch=.018
+  goal=zoom=cam.aspect<.7?1.95:2.055;focus=focusGoal=1.452;yaw=.45;pitch=-.021
+  setLight()
   $('#exit').textContent=returnRack?'← Стенд':'← Главная'
-  info.innerHTML='<span class="mando" aria-hidden="true">BESKAR GAM</span><h2>Доспех Мериила</h2><small>Потяни, чтобы повернуть доспех</small><div>'+btn('out','−')+btn('full','В рост')+btn('helmet','Шлем')+btn('chest','Кираса')+btn('view','Облёт')+btn('in','+')+'</div>'
+  info.innerHTML='<span class="mando" aria-hidden="true">BESKAR GAM</span><h2>Доспех Мериила</h2><small>Потяни, чтобы повернуть доспех</small><div>'+btn('out','−')+btn('full','В рост')+btn('helmet','Шлем')+btn('chest','Кираса')+btn('cape','Плащ')+btn('view','Облёт')+btn('in','+')+'</div>'
   $('#full').onclick=()=>frameArmor(.95,1,-.28)
-  $('#helmet').onclick=()=>frameArmor(1.711,3.52,-.325)
+  $('#helmet').onclick=()=>frameArmor(1.678,cam.aspect<.68?Math.min(3.49,2.42*Math.max(1,cam.aspect/.54)):3.64,.36)
+  $('#cape').onclick=()=>frameArmor(1.06,1.32,2.86)
   $('#chest').onclick=()=>frameArmor(1.339,cam.aspect<.68?1.48:2.38,.36)
   $('#out').onclick=()=>scale(.82);$('#in').onclick=()=>scale(1.22)
   $('#view').onclick=toggleAuto
@@ -298,7 +321,20 @@ function start(){
  })
  }
  }
+ function setLight(){
+  $('#room').classList.toggle('mountain',mountain)
+  $('#studioLight').textContent=mountain?'Свет · Конкордия':'Свет · Студия'
+  $('#studioLight').setAttribute('aria-pressed',String(mountain))
+  const [sky,key,edge,fill]=original.map(e=>e[0])
+  sky.color.setHex(mountain?0x9cc8ee:0xe3efff);sky.intensity=mountain?.43:1.19
+  key.color.setHex(mountain?0xbdddff:0xfff4db);key.intensity=mountain?3.8:3.33
+  edge.color.setHex(mountain?0xff9d6a:0x90c9ff);edge.intensity=mountain?7:4.3
+  fill.intensity=mountain?.39:1.17;taskLight.intensity=mountain?2.9:5
+  dirty=true
+ }
+ $('#studioLight').onclick=()=>{mountain=!mountain;setLight();sfx('tick')}
  function toggleAuto(){
+  angleGoal=null
   auto=!auto;inspectStart=now()
   $('#view').setAttribute('aria-pressed',auto)
   $('#view').textContent=auto?'Пауза':'Облёт'
@@ -306,7 +342,8 @@ function start(){
  }
  function frameArmor(h,z,y){
   if(auto)toggleAuto()
-  goal=z;focusGoal=h;yaw=y;pitch=.01;vx=vy=0;dirty=true
+  goal=z;focusGoal=h;pitch=.01;vx=vy=0;dirty=true
+  angleGoal=yaw+Math.atan2(Math.sin(y-yaw),Math.cos(y-yaw))
  }
  $('#replay').onclick=()=>state('walk')
  $('#kit').onclick=()=>{returnRack=true;location.hash='armor'}
@@ -413,7 +450,7 @@ function start(){
  $('#exit').onclick=leave;$('#skip').onclick=()=>state('rack')
  window.openRack=active=>{
  if(active){if(!models.length)setup();stage.append(canvas);size();state(location.hash==='#armor'?'armor':reduced||returnRack?'rack':'walk');if(mode!=='armor')returnRack=false}
- else{videoStop?.();videoStop=null;returnRack=false;mode='desk';canvas.remove()}
+ else{videoStop?.();videoStop=null;lens?.dispose();returnRack=false;mode='desk';canvas.remove()}
  }
  place()
  addEventListener('finishmap',()=>dirty=true)
@@ -428,6 +465,7 @@ function start(){
  if(mode==='range')return fire(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
  if(auto)$('#view').click()
  vx=vy=0
+ angleGoal=null
  drag={x:e.clientX,y:e.clientY,yaw,pitch}
  }
  canvas.onpointermove=e=>{
@@ -451,7 +489,7 @@ function start(){
  requestAnimationFrame(frame)
  if(videoStop||mode==='desk'||document.hidden||!canvas.clientWidth||modal.open)return
  const t=now(),elapsed=t-t0,dt=t-fireAt,delta=Math.min(.06,t-prev);prev=t
- const ongoing=mode==='walk'||mode==='armor'&&(!reduced||auto||Math.abs(zoom-goal)>.001)||mode==='range'&&(dt<.82||elapsed<1)||mode==='inspect'&&(elapsed<1.14||dt<.88||auto||Math.abs(vx)+Math.abs(vy)>.0006||Math.abs(zoom-goal)>.001)
+ const ongoing=mode==='walk'||mode==='armor'&&(!reduced||angleGoal!==null||Math.abs(focus-focusGoal)>.001||auto||Math.abs(zoom-goal)>.001)||mode==='range'&&(dt<.82||elapsed<1)||mode==='inspect'&&(elapsed<1.14||dt<.88||auto||Math.abs(vx)+Math.abs(vy)>.0006||Math.abs(zoom-goal)>.001)
  if(!dirty&&!moving&&!ongoing)return
  moving=ongoing
  dirty=false
@@ -476,7 +514,15 @@ function start(){
  pitch=T.MathUtils.clamp(pitch,-1.26,1.26)
  const easeIn=reduced?1:1-Math.exp(-delta*8)
  zoom+=(goal-zoom)*easeIn;focus+=(focusGoal-focus)*easeIn
+ if(angleGoal!==null){
+  yaw+=(angleGoal-yaw)*easeIn
+  if(Math.abs(angleGoal-yaw)<.001){yaw=angleGoal;angleGoal=null}
+ }
+ const base=1-T.MathUtils.smoothstep(zoom,1,1.14)
+ stage.style.setProperty('--feet',String(focus<1?base:0))
+ stage.style.setProperty('--sole',(50+100*(focus*Math.min(1.697,cam.aspect*3.15)*zoom-.136)/4.487)+'%')
  if(auto)yaw+=delta*.658
+ backLight.position.set(-3,.8,-2.8);backLight.color.setHex(0x71bcff);backLight.intensity=42
  cabin.display(reduced?0:t,yaw,pitch,zoom,focus)
  }else if(mode==='inspect'){
  cam.position.z=6
@@ -530,7 +576,8 @@ function start(){
  const h=t-(a.userData.hit??-10);a.rotation.x=reduced?0:Math.sin(h*17)*Math.exp(-h*6)*1.38
  })
  }
- renderer.render(scene,cam)
+ if(mode==='walk'&&lens&&!slow)lens.draw(scene,cam,cabin.subject,animT)
+ else renderer.render(scene,cam)
  }
  frame()
 }

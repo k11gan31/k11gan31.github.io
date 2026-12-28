@@ -1,3 +1,4 @@
+import {crossroads,graveyard} from './outposts.js?v=7'
 import * as T from './three.js'
 import {group,tube,box,mesh,glow,steel,edge,dark,black,gold,batch,light} from './models.js?v=6'
 import {traffic} from './traffic.js?v=6'
@@ -121,33 +122,86 @@ function run(){
  for(let i=0;i<14;i++)tube(p,i%4?dark:gold,.069*Math.cos(i),.6,.069*Math.sin(i),.12+Math.random()*.56,.006,.009,'y',6)
  return batch(p)
  }
- const dock1=station(false),dock2=station(true)
- scene.add(dock1,dock2)
- const rock=group(scene)
- for(let i=0;i<40;i++){
- const g=new T.IcosahedronGeometry(1,i?1:27),v=g.attributes.position
- const cache=new Map()
- for(let j=0;j<v.count;j++){
- const a=v.getX(j),b=v.getY(j),c=v.getZ(j),key=[a,b,c].join(',')
- if(!cache.has(key))cache.set(key,.8+.09*Math.sin(a*7+b*3)*Math.sin(b*6-c*3)+.07*Math.random()+.07*Math.cos(a*10+c*6))
- const d=cache.get(key);v.setXYZ(j,a*d,b*d*.79,c*d)
+ const well=station(true)
+ scene.add(well)
+ const worlds=[planet,null,planet,null,well]
+ const extras=[],baseLights=scene.children.filter(a=>a.isLight).map(a=>[a,a.color.clone(),a.intensity])
+ const scan=$('#scan')
+ const hints={
+  'Арена':'В этом круге Кад остался один против братьев Вейлов. Мериил заметил, что друг перестал прикрывать левый бок.',
+  'Док 01':'На внешнее кольцо прибывают наёмники. Капитан Торн Вейл выбирает себе охрану на арене станции.',
+  'Маяк':'Нейтральная станция принимает корабли с обеих сторон фронта. Под ареной сходятся сигналы заходящих на стыковку судов.',
+  'Дредноут':'Корпус расколот надвое. Среди мёртвых отсеков сканеры «Молота» не различают сигнатуру ещё одного корабля.',
+  'Ледяной ветер':'Мериил заглушил двигатели. Отсюда виден подход к Склепу, а сам корабль сливается с обломками дредноута.',
+  'Склеп дроидов':'Вейл летит за уцелевшим шагоходом времён Мандалорских войн. Записи сенсоров и голограмму находки подделал Мериил.'
  }
- g.computeVertexNormals()
- const a=mesh(rock,g,i%2?dark:black,0,0,0)
- if(i){a.scale.setScalar(.012+Math.random()**3*.094);a.position.set(Math.cos(i)*1.08,(Math.random()-.5)*.53,Math.sin(i)*1.04)}
+ let nodes=[],scanning=false,selected=null,age=0
+ const hud=document.createElement('div')
+ hud.className='scan-layer';globe.append(hud)
+ function radar(enable){
+  selected=null
+  globe.classList.remove('survey')
+  hud.replaceChildren();nodes=[];scanning=enable
+  scan.setAttribute('aria-pressed',String(enable))
+  scan.textContent=enable?'Скрыть метки':'Сканер'
+  $('#intro').textContent=stops[stopIndex][2];draw=true
+  if(!enable)return
+  for(const [parent,target,name] of extras[stopIndex].markers){
+   const b=document.createElement('button'),line=document.createElement('i'),dot=document.createElement('i')
+   b.type='button';b.textContent=name;b.setAttribute('aria-pressed','false')
+   b.onpointerdown=b.onpointerup=e=>e.stopPropagation()
+   b.onclick=()=>{
+    sfx('tick')
+    selected=selected===b?null:b
+    globe.classList.toggle('survey',!!selected)
+    nodes.forEach(n=>n.b.setAttribute('aria-pressed',String(n.b===selected)))
+    $('#intro').textContent=selected?hints[name]:stops[stopIndex][2];draw=true
+   }
+   line.className='scan-line';dot.className='scan-dot'
+   hud.append(line,dot,b);nodes.push({b,parent,target,line,dot})
+  }
  }
- batch(rock)
- const worlds=[planet,dock1,planet,rock,dock2]
+ function project(){
+  const w=globe.clientWidth
+  nodes.forEach(({b,parent,target,dot,line},i)=>{
+   line.hidden=dot.hidden=!!selected&&b!==selected
+   const point=target.clone().applyMatrix4(parent.matrixWorld).project(cam)
+   const x=w*(1+point.x)/2,y=w*(1-point.y)/2
+   const cx=[.245,.776,.31][i]*w,cy=[.165,.47,.834][i]*w
+   const left=T.MathUtils.clamp(cx,b.offsetWidth/2+3,w-b.offsetWidth/2-3)
+   b.style.transform='translate('+left+'px,'+cy+'px) translate(-50%,-50%)'
+   dot.style.transform='translate('+x+'px,'+y+'px)'
+   line.style.width=Math.hypot(left-x,cy-y)+'px'
+   line.style.transform='translate('+x+'px,'+y+'px) rotate('+Math.atan2(cy-y,left-x)+'rad)'
+  })
+ }
+ scan.onclick=()=>{sfx('tick');radar(!scanning)}
  const fly=traffic(scene,less)
- let active,spin=0,speed=0,last=0,draw=true
+ let active,speed=0,last=0,draw=true
  window.setWorld=i=>{
- for(const w of worlds)w.visible=false
+ if(!worlds[i]){
+   extras[i]=i===1?crossroads():graveyard(()=>refresh=true)
+   worlds[i]=extras[i].root;scene.add(worlds[i])
+  }
+  for(const w of worlds)if(w)w.visible=false
+  for(let [j,[l,c,p]] of baseLights.entries()){
+   l.color.copy(c);l.intensity=p
+   if(extras[i]){
+    l.color.setHex([0x89a9ca,0xffd5ae,0x78bfff,0xff995a][j])
+    l.intensity=[.52,3.28,5.2,.72][j]
+   }
+  }
+  speed=age=0;cam.position.set(0,0,3.36);cam.zoom=1;cam.updateProjectionMatrix()
+  scan.hidden=!extras[i];radar(false)
  active=worlds[i];active.visible=true;draw=true
  fly(i,0,true)
  mat.uniforms.city.value=i===2?1:0
- active.rotation.set([.14,.54,-.18,-.34,.27][i],i*.8+.4,[.22,-.43,.42,-.24,.36][i],'ZXY')
+ active.rotation.set([.14,.702,-.18,.259,.27][i],[.4,-.29,2,-.29,3.6][i],[.22,-.32,.42,-.226,.36][i],'ZXY')
  }
- window.spinWorld=d=>{speed=d*.005;draw=true}
+ window.spinWorld=(d,y)=>{
+  speed=d*.005;draw=true
+  if(extras[stopIndex])active.rotation.x=T.MathUtils.clamp(active.rotation.x+y*.005,-1.45,1.45)
+ }
  setWorld(stopIndex)
  function render(t){
  requestAnimationFrame(render)
@@ -156,12 +210,38 @@ function run(){
  const dt=Math.min(300,t-last);last=t
  if(surf&&parseFloat(getComputedStyle(globe).opacity)<.01)return
  refresh=false
- fly(stopIndex,dt,false)
- if(!less)shared.clock.value+=dt*.00011
- active.rotation.y+=speed+(less?0:dt*.000046)
+ fly(stopIndex,scanning?0:dt,false)
+ if(!less){
+  shared.clock.value+=dt*.00011
+  if(!scanning)age+=dt*.001
+ }
+ extras[stopIndex]?.tick(age)
+ active.rotation.y+=speed+(less?0:scanning?0:dt*(extras[stopIndex]?.000073:.000046))
  speed*=.84;draw=Math.abs(speed)>.0004
+ // Centre the selected signal as the model turns and ease the lens back
+ // to overview when the operator closes the scanner.
+ const lock=nodes.find(n=>n.b===selected)
+ const k=less?1:1-Math.exp(-dt*.009)
+ if(lock||cam.zoom>1.001){
+  const to=lock?lock.parent.localToWorld(lock.target.clone()):new T.Vector3()
+  cam.position.x+=(to.x*.84-cam.position.x)*k
+  cam.position.y+=(to.y*.84-cam.position.y)*k
+  cam.zoom+=((lock?1.61:1)-cam.zoom)*k;cam.updateProjectionMatrix()
+ }else if(cam.zoom!==1){cam.position.set(0,0,3.36);cam.zoom=1;cam.updateProjectionMatrix()}
  renderer.render(scene,cam)
+ if(scanning)project()
  }
  requestAnimationFrame(render)
 }
-try{run()}catch{globe.replaceChildren()}
+try{run()}catch(error){
+ console.warn(error)
+ document.querySelector('#scan').hidden=true
+ window.setWorld=i=>{
+  globe.replaceChildren()
+  if(i!==1&&i!==3)return
+  const poster=new Image();poster.draggable=false;poster.alt=stops[i][0]
+  poster.src=i===1?'crossroads.webp':'x77.webp'
+  globe.append(poster)
+ }
+ setWorld(stopIndex)
+}

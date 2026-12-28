@@ -110,3 +110,17 @@
 .sources a{color:#9fe2ff;text-decoration:underline;text-underline-offset:5px}
 .sources p{font-size:15px;margin:12px 0}
 .orbitLoss button{display:block;width:100%}.orbitLoss img{display:block}.scene:not(:has(.vow)) span{z-index:auto}
+#room[data-mode=armor] #stage{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 48% 28%,#718998,#1c2832 50%,#070a0e 78%)}
+#room[data-mode=armor] #stage:before{z-index:-2}
+#room[data-mode=armor].mountain #stage:before{inset:-4%;background:linear-gradient(180deg,#03152466,#101d2830 42%,#040b15f5 90%),url(ice.webp) center 64% / cover;filter:blur(9px) saturate(.75) brightness(.78)}
+#room[data-mode=armor] #stage:after{content:'';pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse clamp(90px,16%,320px) 3.1% at 50% var(--sole,83%),#01060bec,transparent);opacity:var(--feet,0)}
+#room[data-mode=armor] #stage canvas{position:relative}
+#room[data-mode=armor] #toolbox{padding-top:56px;background:linear-gradient(transparent,#02050acd)}
+#room[data-mode=armor] #toolbox h2{font:22px os;letter-spacing:.17em;text-shadow:0 1px 9px #000}
+#room[data-mode=armor] #studioLight{color:#ffd9a6}
+@media(max-width:540px){
+ #room[data-mode=armor] #toolbox div{gap:4px}
+ #room[data-mode=armor] #toolbox div button{padding:5px 7px;letter-spacing:0;font-size:9px}
+ #room[data-mode=armor] #toolbox h2{font-size:17px}
+ #room[data-mode=armor] #toolbox #in,#room[data-mode=armor] #toolbox #out{font-size:16px;width:24px}
+}

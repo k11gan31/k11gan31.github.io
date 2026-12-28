@@ -1,8 +1,9 @@
 import * as T from './three.js'
 import {group,mesh,box,batch,tube,metal,texture,steel,dark,black,edge,gold,glow,PI} from './models.js?v=6'
-import {hunter} from './armor.js?v=6'
+import {hunter} from './armor.js?v=7'
 const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp
 const ice=glow(0xc5edff),warm=glow(0xffc181)
+ice.color.multiplyScalar(3.75);warm.color.multiplyScalar(3.1)
 const deck=texture('bulkhead.webp')
 export const panels=metal(0x606b77,.48,.42,deck)
 const floor=metal(0x626976,.35,.49,deck)
@@ -38,11 +39,11 @@ export function entry(scene,cam,stage){
  // Keep the shadow frustum tight on the moving armour.
  const sun=scene.children.find(o=>o.isDirectionalLight)
  scene.add(sun.target)
- sun.shadow.mapSize.set(1024,1024)
+ sun.shadow.mapSize.set(1536,1536)
  Object.assign(sun.shadow.camera,{left:-4.7,right:4.7,bottom:-4.7,top:4.7,near:.25,far:23})
- sun.shadow.bias=-.00032;sun.shadow.normalBias=.017;sun.shadow.radius=2
+ sun.shadow.bias=-.00032;sun.shadow.normalBias=.009;sun.shadow.radius=2
  function keyAt(x,y,z){
-  sun.position.set(x-5,y+8,z+5)
+  sun.position.set(x-6.6,y+6,z+4.2)
   sun.target.position.set(x,y,z)
  }
  const back=new T.DirectionalLight(0x90d6ff,4.15);back.position.set(4.3,6,-3);hall.add(back)
@@ -149,17 +150,17 @@ export function entry(scene,cam,stage){
   hero.scale.setScalar(3.1)
   hero.visible=true
   hero.rotation.set(0,PI+.324*Math.sin(smooth(t,2.17,5.38)*PI)-.59*smooth(t,4.78,5.95),0)
-  actor.pose(t,step,weight,.79*(1-start)-.41*close)
+  actor.pose(t,step,weight,1.23*(1-start)-.41*close)
   keyAt(x,-.25,z);contact.position.set(x,-3.821,z+.21)
   hatch[0].position.x=-opening*6.8;hatch[1].position.x=opening*6.8
   door.visible=opening<.999
   smoke.rotation.z=t*.013;smoke.position.y=t*.064
   const arm=side?.89:1
   const bob=.048*weight*Math.sin(2*step*PI-.53)
-  const offsetX=4.69-2.15*wide+1.43*close
-  const aim=new T.Vector3(x+(side?.061+.31*wide:.19+1.285*wide-.54*close),1.042-1.519*wide+1.35*close,z-(side?.18:.62)-wide*1.26-close*2.3)
-  const dist=-1.24+4.85*start+6.48*wide-6.53*close
-  cam.position.set(x+offsetX*arm,1.32-.94*wide+.74*close+bob,z+dist)
+  const offsetX=3.64+1.05*start-2.15*wide+1.43*close
+  const aim=new T.Vector3(x+(side?.061+.31*wide:.19+1.285*wide-.54*close),1.17-2.03*wide+1.733*close,z-(side?.18:.62)-wide*1.26-close*2.3)
+  const dist=-3.56+7.17*start+7.99*wide-8.04*close
+  cam.position.set(x+offsetX*arm,1.32-.78*wide+.74*close+bob,z+dist)
   if(side){
    const align=smooth(t,4.14,5.93)
    aim.x=mix(aim.x,0,align)
@@ -173,7 +174,7 @@ export function entry(scene,cam,stage){
   footsteps(t,last)
   last=t
  }
- return {setup,walk,display,reset}
+ return {setup,walk,display,reset,get subject(){return actor.root}}
 }
 const grate=metal(0x0f1316,.68,.43)
 

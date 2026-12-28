@@ -6,13 +6,16 @@ const stops=[
  ['Колодец','Орбитальная станция','Одиннадцать имён, нацарапанных на жестяных кружках, приводят Сайру и Мериила к грузовому шлюзу.','well',[8,9],'#85dcc4']]
 const main=$('main'),places=$('#places'),globe=$('#globe'),less=matchMedia('(prefers-reduced-motion: reduce)').matches
 let stopIndex=Math.max(0,stops.findIndex(s=>s[4].includes(current))),surf=false
+const routeKey=new URLSearchParams(location.search).get('world')
+if(routeKey==='x-77')stopIndex=3
+if(routeKey==='crossroads')stopIndex=1
 function routeLabel(){
- const next=chapters[bookmark]?bookmark:stops[stopIndex][4][0]
+ const next=stops[stopIndex][4].includes(bookmark)?bookmark:stops[stopIndex][4][0]
  $('#continue').textContent=(next===bookmark?'Продолжить':'Читать')+' · '+pad(next+1)
  $('#continue').onclick=()=>readChapter(next)
 }
 function land(on){
- surf=on;main.classList.toggle('surface',on)
+ surf=on;$('#scan').inert=on;main.classList.toggle('surface',on)
  $('#ground').inert=!on;$('#flight').inert=on;globe.inert=on
  $('#enter').blur()
  if(on){
@@ -57,10 +60,10 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape')land(false)
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')choose(stopIndex+(e.key==='ArrowRight'?1:-1))
 })
-let down=0
-globe.onpointerdown=e=>{down=e.clientX;globe.setPointerCapture(e.pointerId)}
-globe.onpointermove=e=>{if(globe.hasPointerCapture(e.pointerId)&&window.spinWorld)spinWorld(e.movementX)}
-globe.onpointerup=e=>{if(Math.abs(e.clientX-down)<6)land(true)}
+let down=0,downY=0,moved=false
+globe.onpointerdown=e=>{down=e.clientX;downY=e.clientY;moved=false;globe.setPointerCapture(e.pointerId)}
+globe.onpointermove=e=>{if(globe.hasPointerCapture(e.pointerId)&&window.spinWorld){moved=moved||Math.hypot(e.clientX-down,e.clientY-downY)>6;spinWorld(e.movementX,e.movementY)}}
+globe.onpointerup=e=>{if(!moved&&Math.hypot(e.clientX-down,e.clientY-downY)<6)land(true)}
 globe.onpointercancel=()=>down=0
 routeLabel();choose(stopIndex,true)
 

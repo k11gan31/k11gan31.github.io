@@ -1,0 +1,11 @@
+Освещение, материалы и рельеф · Poly Haven / CC0
+https://polyhaven.com/license
+foundry.hdr — Industrial Workshop Foundry
+https://polyhaven.com/a/industrial_workshop_foundry
+wool.jpg — Wool Boucle, карта нормалей
+https://polyhaven.com/a/wool_boucle
+basalt.jpg, basalt-normal.jpg — Rock Face, цвет и карта нормалей
+https://polyhaven.com/a/rock_face
+
+RGBELoader.js — three.js r160, MIT (THREE-LICENSE.txt).
+https://github.com/mrdoob/three.js/tree/r160/examples/jsm/loaders

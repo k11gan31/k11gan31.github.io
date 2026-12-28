@@ -119,14 +119,13 @@ function selectPart(i){
 }
 function dossier(tab=0,index=0){
  tab=Number(tab)
- const tabs='<div class="tabs">'+['Личность','Броня','Сайра','Эскизы'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="dossier(${i})">${t}</button>`).join('')+'</div>'
+ const tabs='<div class="tabs">'+['Личность','Броня','Сайра'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="dossier(${i})">${t}</button>`).join('')+'</div>'
  const photo=(id,label)=>`<button class="full" onclick="zoom('${id}','${label}',()=>dossier(${tab}))"><img src="${id}.webp" alt="${label}"><span>Увеличить ↗</span></button>`
  let html=''
- if(tab===0)html=photo('portrait','Мериил без шлема')+'<p class="micro">Конкордия · 28 лет · Клан Фетт</p><p>'+profile.join('</p><p>')+'</p><button class="primary" onclick="dossier(3)">Исходный портрет ↗</button>'
+ if(tab===0)html=photo('portrait','Мериил без шлема')+'<p class="micro">Конкордия · 28 лет · Клан Фетт</p><p>'+profile.join('</p><p>')+'</p>'
  if(tab===1)html='<button id="armorOpen" class="outline" onclick="modal.close();location.hash=&#39;armor&#39;">Рассмотреть доспех в 3D ↗</button><div class="rig"><div class="blue"><img src="schema.webp" alt="Схема доспеха Мериила">'+parts.map(([x,y,name],i)=>`<button class="pin" aria-label="${name}" title="${name}" style="top:${y}%;left:${x}%" onclick="selectPart(${i})">${i+1}</button>`).join('')+'</div><div class="spec" aria-live="polite"></div></div>'
  if(tab===2)html=photo('pair','Сайра и Мериил')+'<p class="micro">Продолжение · Главы 09–12</p><p>Сайра Венн — мандалорка, пилот почтового катера и двоюродная сестра Када. На Джоллисе она знает каждую семью по имени. Именно Сайра приносит Мериилу список пропавших после рейда Вейла.</p><p>Золотые лучи на шлеме, чёрная коса и дальномер отличают её броню. В открытом ангаре на Конкордии Сайра и Мериил дают друг другу брачные клятвы.</p><button class="primary" onclick="readChapter(8)">Первая встреча →</button> <button class="outline" onclick="readChapter(11)">Обратный адрес ↗</button>'
- if(tab===3)html=photo('face','Исходный портрет')+'<p class="micro">Портрет из квенты</p>'+photo('suit','Исходная броня')+'<p class="micro">Доспех из квенты</p>'
- show(['Мериил Фетт','Схема доспеха','Сайра Венн','Архив Феттов'][tab],tabs+html,()=>modal.close())
+ show(['Мериил Фетт','Схема доспеха','Сайра Венн'][tab],tabs+html,()=>modal.close())
  if(tab===1)selectPart(index)
 }
 history.scrollRestoration='manual'
