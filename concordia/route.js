@@ -9,6 +9,7 @@ let stopIndex=Math.max(0,stops.findIndex(s=>s[4].includes(current))),surf=false
 const routeKey=new URLSearchParams(location.search).get('world')
 if(routeKey==='x-77')stopIndex=3
 if(routeKey==='crossroads')stopIndex=1
+if(routeKey==='well')stopIndex=4
 function routeLabel(){
  const next=stops[stopIndex][4].includes(bookmark)?bookmark:stops[stopIndex][4][0]
  $('#continue').textContent=(next===bookmark?'Продолжить':'Читать')+' · '+pad(next+1)
@@ -38,7 +39,7 @@ function choose(i,quiet=false){
  $('#where').textContent='Ледяной ветер　 /　 '+kind
  $('#placeArt').style.backgroundImage='url('+file+'.webp)'
  $('#enter').innerHTML=([1,4].includes(stopIndex)?'Стыковаться':'Начать спуск')+' <span>↓</span>'
- $('#routes').innerHTML=links.map(k=>'<button onclick="readChapter('+k+')"><small>'+pad(k+1)+'</small>'+chapters[k][0]+'<em>→</em></button>').join('')+(stopIndex===1?'<button onclick="location.hash=\x27arena\x27"><small>◈</small>Мериил и Кад<em>→</em></button>':'')
+ $('#routes').innerHTML=links.map(k=>'<button onclick="readChapter('+k+')"><small>'+pad(k+1)+'</small>'+chapters[k][0]+'<em>→</em></button>').join('')
  for(let [j,b] of [...places.children].entries())b.setAttribute('aria-pressed',j===stopIndex)
  if(!less&&!quiet){
  $('#flight').animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'})

@@ -1,15 +1,15 @@
 body{--ice:#f4cc8b;--edge:#efbf7c53;background:#100c09;color:#ffedcf}
 body:not(.reading){overflow-x:hidden}
 header{position:absolute;inset:0 0 auto;z-index:4;border:0;background:linear-gradient(#100700bc,transparent);height:95px;padding:0 4vw}
-.brand,nav button,#sound,#door,#duet,#room button,#duo .row button{font:normal 14px Georgia;letter-spacing:.16em;text-transform:uppercase;color:inherit}
+.brand,nav button,#sound,#door,#room button{font:normal 14px Georgia;letter-spacing:.16em;text-transform:uppercase;color:inherit}
 .brand{font-size:19px;letter-spacing:.27em}
 #sound{font-size:12px}
 #sound[aria-pressed=true]{color:#ffbd63}
-nav button:hover,#door:hover,#duet:hover,#room button:hover{color:#ffbd63}
+nav button:hover,#door:hover,#room button:hover{color:#ffbd63}
 main:after,main:before{display:none}
 canvas{display:block;width:100%;height:100%}
-#room,#duo{position:fixed;inset:0;z-index:8;background:#111216}
-#roomtop,#duo .row{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:0 0 auto;z-index:4;padding:20px 4%;background:linear-gradient(#070604df,transparent)}
+#room{position:fixed;inset:0;z-index:8;background:#111216}
+#roomtop{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:0 0 auto;z-index:4;padding:20px 4%;background:linear-gradient(#070604df,transparent)}
 #stage,#labels,#flash{position:absolute;inset:0;touch-action:none}
 #stage{cursor:grab}
 #labels,#flash{pointer-events:none}
@@ -22,18 +22,6 @@ canvas{display:block;width:100%;height:100%}
 #toolbox div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
 #toolbox button{pointer-events:auto}
 #toolbox small{font-size:14px;color:#eee1cd}
-#duo{background:#170f0d;overflow-y:auto}
-#duo .row{position:relative}
-#comic{position:relative;height:65svh;overflow:hidden;background:#221d15;--split:50%}
-#left,#right{position:absolute;top:0;bottom:0;background:url(story.webp);width:var(--split);background-size:200% 100%}
-#right{right:0;background-position:right;width:calc(100% - var(--split))}
-#comic b{position:absolute;top:4%;left:4%;font:6vw os;text-transform:uppercase;color:#1b1511}
-#comic b+b{left:auto;right:4%;color:#fff0d3}
-#comic input{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0;margin:0;z-index:3}
-#comic:after{content:'↔';display:grid;place-items:center;position:absolute;left:var(--split);top:50%;transform:translate(-50%,-50%);width:54px;height:54px;color:#3b1405;background:#fee6ba;border:2px solid #23150a;border-radius:50%;font-size:24px}
-#comic:before{content:'';position:absolute;left:var(--split);z-index:1;top:0;bottom:0;border-left:2px solid #eea063;pointer-events:none}
-#speech{text-align:center;font:clamp(17px,2vw,26px)/1.5 Georgia;max-width:900px;padding:3vh 4vw;margin:auto}
-#speech span{display:block;font:12px Arial;letter-spacing:.14em;color:#efb372;margin-bottom:10px}
 dialog,dialog .row,.bar,#reader{background:#191412}
 .prose p,p{color:#e8dccb}
 .outline,.square{background:#251e18;border-color:#caa166}
@@ -42,32 +30,16 @@ dialog,dialog .row,.bar,#reader{background:#191412}
 header{height:64px}.brand{font-size:14px}.brand,.choices .row{letter-spacing:.13em}
 nav.open{background:#20150f}
 nav button{font-size:15px}
-#room button,#roomtop button,#labels span,#toolbox button,#duo .row button{font-size:11px;letter-spacing:0;padding:9px}
+#room button,#roomtop button,#labels span,#toolbox button{font-size:11px;letter-spacing:0;padding:9px}
 #labels button{padding:0}
 #toolbox h2{font-size:19px}#toolbox small{font-size:12px}
-#comic{height:58svh}
-#comic b{font-size:9vw}
 #rotate{font-size:13px}#sound{font-size:10px}
 }
-#left,#right{width:100%;background-size:200% 100%}
-#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
-#right{clip-path:inset(0 0 0 var(--split))}
-#comic:focus-within{outline:1px solid var(--ice)}
 #aim{position:absolute;pointer-events:none;transform:translate(-50%,-50%);color:#fff2bf;font:27px Arial;text-shadow:0 1px 4px #000}
 #stage:has(canvas){touch-action:none}
-#comic{height:min(72svh,53vw)}
-#left,#right{background-size:200% auto;background-repeat:no-repeat;background-position:left center}
-#right{background-position:right center}
-#left{background-color:#d8b47b}#right{background-color:#a12010}
 @media(max-width:850px){
-#comic{height:54svh}
-#left,#right{background-size:auto 100%}
-#left{background-position:20% center}
-#right{background-position:81% center}
 #wall{filter:blur(2px)}
 }
-#comic:after{z-index:2}
-#comic b{pointer-events:none}
 @media(max-height:560px) and (orientation:landscape){
  #toolbox h2{font-size:14px;margin:0}
  #toolbox small{display:none}

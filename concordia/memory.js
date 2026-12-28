@@ -95,16 +95,8 @@ lament.onended=()=>{if(finale){playing=false;scoreLabels()}}
 addEventListener('scroll',syncScore,{passive:true})
 addEventListener('hashchange',()=>{syncScore();scoreLabels()})
 scoreLabels();syncScore()
-const comic=$('#comic'),line=$('#speech')
-function perspective(){
- const x=+$('#comic input').value
- comic.style.setProperty('--split',x+'%')
- line.innerHTML=x>57?'<span>МЕРИИЛ</span>«Я видел, что он ещё держится. Но он уже перестал закрывать левый бок. Кад никогда так не делал».':x<43?'<span>КАД</span>«Я узнал его по звуку. У левого двигателя на ранце дребезжит сопло. Я обещал починить его в четверг».':'<span>АРЕНА · ПЕРЕКРЁСТОК</span>Потяни за нить, чтобы увидеть историю с другой стороны арены.'
-}
-$('#comic input').oninput=perspective;perspective()
 function place(){
  nav.classList.remove('open')
- $('#duo').hidden=location.hash!=='#arena'
  $('#room').hidden=!['#armor','#armory'].includes(location.hash)
  if(!$('#room').hidden&&!window.openRack)$('#toolbox').innerHTML='Подготовка стенда…'
  if(window.openRack)openRack(!$('#room').hidden)

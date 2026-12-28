@@ -1,6 +1,6 @@
 body{background:#04070c;--ice:#fdc366;--edge:#d4d6df36;color:#f6f3ed}
 header{background:linear-gradient(#02060aa8,transparent);font-family:Arial;gap:22px;padding:0 5vw}
-.brand,nav button,#door,#sound,nav #duet{font:bold 11px Arial;letter-spacing:.14em;white-space:nowrap}
+.brand,nav button,#door,#sound{font:bold 11px Arial;letter-spacing:.14em;white-space:nowrap}
 .brand{font:19px os;letter-spacing:.13em;gap:10px}
 .brand svg{stroke:none;fill:#ffbe64;width:34px}
 nav{gap:2.4vw}
@@ -46,9 +46,9 @@ main{padding:0;height:100svh;min-height:620px;display:block;background:#04070c;-
 #labels span,#roomtop button,#toolbox button{border:1px solid #ffc88169;background:#080b10d6;color:#ffe2bc;border-radius:20px;font:bold 11px Arial;padding:11px 15px}
 #toolbox h2{font:26px os;letter-spacing:.12em}
 #room #test,#room #center{background:#ffc462;color:#160e08}
-@media(max-width:1050px){header{padding:0 3%;gap:12px}.brand{font-size:16px}nav{gap:1.4vw}nav button,nav #duet,#door,#sound{font-size:10px;letter-spacing:.05em}#places button{font-size:10px}}
+@media(max-width:1050px){header{padding:0 3%;gap:12px}.brand{font-size:16px}nav{gap:1.4vw}nav button,#door,#sound{font-size:10px;letter-spacing:.05em}#places button{font-size:10px}}
 @media(max-width:850px){
-nav.open{background:#080e16}nav button,nav #duet{font-size:14px}
+nav.open{background:#080e16}nav button{font-size:14px}
 #door{margin-left:auto;line-height:32px;padding:0 11px}#sound{margin-left:0}
 #places span{display:none}#places button{justify-content:center}#places{width:72%}
 }
@@ -101,7 +101,8 @@ header{gap:9px}#sound{font-size:9px}#door{font-size:9px}
 .warp{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .warp i{position:absolute;left:50%;top:50%;width:21vmin;height:1px;transform-origin:left center;opacity:0;background:linear-gradient(90deg,transparent,var(--tint),white)}
 #places button[aria-pressed=true] span{color:#ffcb7b}
-#places button:nth-child(2) i,#places button:nth-child(5) i{border-radius:45%;background:repeating-radial-gradient(ellipse,#111a26 0 12%,var(--c) 15%,#27313d 20%);transform:rotate(-25deg) scaleY(.66)}
+#places button:nth-child(5) i{background:transparent url(dock.webp) center 2px / 107% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 0 6px #3caaaa70)}
+#places button:nth-child(2) i{border-radius:45%;background:repeating-radial-gradient(ellipse,#111a26 0 12%,var(--c) 15%,#27313d 20%);transform:rotate(-25deg) scaleY(.66)}
 #places button:nth-child(4) i{clip-path:polygon(28% 4%,63% 9%,79% 21%,97% 34%,90% 66%,65% 97%,24% 79%,0 50%,18% 26%);background:repeating-radial-gradient(ellipse at 5% 0%,#b19b84 2%,#413f3a 15%,#161515 28%)}
 @media(max-width:360px){header{gap:6px}.brand{font-size:12px}#door{padding:0 6px}#sound{font-size:8px}}
 #scan{position:absolute;left:28%;top:calc(46% + var(--d)*.47);translate:-50% -35%;border:1px solid #f5be8066;border-radius:100px;letter-spacing:.15em;font:600 10px Arial;text-transform:uppercase;color:#ffca8e;background:#080b11cf;height:35px;padding:0 17px;white-space:nowrap;z-index:2}

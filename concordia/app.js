@@ -69,6 +69,8 @@ function font(delta){
  reposition(prev)
 }
 function route(){
+ // Old links to the split view now open the original arena chapter.
+ if(location.hash==='#arena')history.replaceState(null,'','#chapter-4')
  reading=false;reader.classList.remove('evening')
  modal.close()
  const n=Number(location.hash.match(/^#chapter-(\d+)$/)?.[1])-1
@@ -88,7 +90,7 @@ function route(){
  reader.style.setProperty('--size',size+'px')
  reader.innerHTML=`<div class="bar"><button class="micro" aria-label="Главная" onclick="home()">← Главная</button><button class="playScore" onclick="toggleScore()" aria-label="Музыка">♫</button><button id="layout" onclick="toggleLayout()">${reader.classList.contains("wide")?"С артом":"Только текст"}</button><button onclick="list()">☰ Главы</button><button aria-label="Уменьшить шрифт" onclick="font(-1)">А−</button><button aria-label="Увеличить шрифт" onclick="font(1)">А+</button><span id="meter"></span></div>
  <div class="spread"><button class="scene" onclick="${file==='schema'?'dossier(true)':'enlarge('+n+')'}">${n===11?'<img class="vow" src="pair.webp" alt="">':''}<img src="${file}.webp" alt="" style="object-position:${x}% center;${file==='schema'?'object-fit:contain':''}"><span>${n===11?'<b class="location">Конкордия · День клятвы</b>':caption}<small class="micro">${file==='schema'?'Изучить схему':'Рассмотреть'} ↗</small></span></button>
- <div class="prose">${n===3?'<button class="outline" onclick="location.hash=&quot;arena&quot;" style="margin-bottom:26px">Два взгляда на арену ↗</button>':''}<div class="micro">${n>=8?'Продолжение · ':''}Глава ${pad(n+1)} / ${chapters.length}</div><h2 tabindex="-1">${title}</h2>
+ <div class="prose"><div class="micro">${n>=8?'Продолжение · ':''}Глава ${pad(n+1)} / ${chapters.length}</div><h2 tabindex="-1">${title}</h2>
  ${paragraphs.map(p=>p===farewell?'<figure class="orbitLoss"><button onclick="zoom(&quot;window&quot;,&quot;Кресло у окна&quot;,()=>modal.close())" aria-label="Рассмотреть кресло у окна"><img alt="Шлем Сайры в пустом кресле" src="window.webp"></button></figure><p id="farewell">'+p+'</p><button class="cuePlayer" onclick="cuePlay()">♫ Odysseus</button>':'<p>'+p+'</p>').join('')}
  <div class="end">${n?'<button class="outline" onclick="readChapter(current-1)">← Назад</button>':'<button class="outline" onclick="list()">Все главы</button>'}${n===chapters.length-1?'<button class="primary" onclick="home()">На главную</button>':'<button class="primary" onclick="readChapter(current+1)">'+(n===7?'Продолжение':'Следующая глава')+' →</button>'}</div></div></div>`
  reading=true
